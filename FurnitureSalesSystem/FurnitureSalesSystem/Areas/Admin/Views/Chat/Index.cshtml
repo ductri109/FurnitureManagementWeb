@@ -1,0 +1,268 @@
+﻿@using FurnitureSalesSystem.ViewModels
+@model List<AdminChatUserViewModel>
+
+@{
+    ViewData["Title"] = "Chat khách hàng";
+    // Lấy Admin ID hiện tại để so sánh trong JS
+    var currentAdminId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"]</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        :root {
+            --primary: #6D4C41;
+        }
+
+        .new-msg-flash {
+            animation: flash 1s ease-in-out;
+        }
+
+        @@keyframes flash {
+            0%, 100% {
+                background-color: white;
+            }
+
+            50% {
+                background-color: #e0f2fe;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen overflow-hidden font-sans">
+    <input type="hidden" id="currentAdminId" value="@currentAdminId" />
+
+    <div class="flex h-full">
+        <div class="w-80 border-r border-gray-200 bg-white flex flex-col h-full shrink-0">
+            <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+                <h2 class="text-xl font-bold text-gray-800">Tin nhắn</h2>
+                <span id="totalUnread" class="bg-[var(--primary)] text-white text-xs px-2 py-1 rounded-full">
+                    @Model.Sum(x => x.UnreadCount)
+                </span>
+            </div>
+
+            <div class="p-3 border-b border-gray-200">
+                <input type="text" id="searchInput" placeholder="Tìm kiếm..." class="w-full px-3 py-2 bg-gray-100 rounded-lg text-sm focus:outline-none">
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-2 space-y-1" id="userList">
+                @foreach (var c in Model)
+                {
+                    var unreadClass = c.UnreadCount > 0 ? "font-bold bg-gray-50" : "";
+                    var badgeDisplay = c.UnreadCount > 0 ? "flex" : "hidden";
+
+                    @await Html.PartialAsync("_ChatUserRow", new Tuple<AdminChatUserViewModel, string>(c, c.UnreadCount > 0 ? "Tin nhắn mới" : "Xem lịch sử chat..."))
+                }
+            </div>
+        </div>
+
+        <div id="chatBoxContainer" class="flex-1 flex flex-col h-full bg-gray-50 relative">
+            <div class="flex flex-col items-center justify-center h-full text-gray-400">
+                <i data-feather="message-square" class="w-16 h-16 mb-4 opacity-50"></i>
+                <p>Chọn khách hàng để chat</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
+
+    <script>
+        feather.replace();
+        let currentCustomerId = null; // ID khách hàng đang chat (Int)
+        let connection = new signalR.HubConnectionBuilder().withUrl("/chathub").build();
+        const myAdminId = $("#currentAdminId").val();
+
+        connection.start().then(() => console.log("SignalR Connected")).catch(err => console.error(err));
+
+        // --- XỬ LÝ NHẬN TIN NHẮN REALTIME ---
+        connection.on("ReceiveMessage", (msg) => {
+            // Chuẩn hóa dữ liệu (PascalCase hoặc camelCase)
+            const content = msg.content || msg.Content;
+            const sentAt = msg.sentAt || msg.SentAt;
+            const isFromCustomer = msg.isFromCustomer || msg.IsFromCustomer;
+            const receiverId = parseInt(msg.receiverId || msg.ReceiverId); // Đây chính là ID khách hàng (theo logic Hub)
+
+            // 1. Nếu đang mở khung chat của đúng Customer này
+            if (currentCustomerId === receiverId) {
+                appendMessageToChatWindow(msg);
+
+                // Nếu tin nhắn từ khách -> Đánh dấu đã đọc ngay
+                if (isFromCustomer) {
+                    $.post("/Admin/Chat/MarkAsRead", { customerId: receiverId });
+                }
+            }
+            // 2. Nếu KHÔNG mở khung chat khách này (hoặc đang chat khách khác)
+            else {
+                // Chỉ hiện thông báo nếu là tin khách gửi HOẶC tin admin vừa gửi từ tab khác.
+                // Admin gửi (ở tab khác) thì không cần báo đỏ, chỉ cập nhật preview.
+                updateSidebarRow(receiverId, content, sentAt, isFromCustomer);
+            }
+        });
+
+        function appendMessageToChatWindow(msg) {
+            const chatWindow = document.getElementById("chatWindow");
+            if (!chatWindow) return;
+
+            const isCustomerMsg = msg.isFromCustomer || msg.IsFromCustomer;
+            const content = msg.content || msg.Content;
+            // Xử lý thời gian cho đúng múi giờ
+            const time = new Date(msg.sentAt || msg.SentAt);
+            const localTime = time.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const div = document.createElement("div");
+
+            if (isCustomerMsg) {
+                // Tin nhắn KHÁCH (Bên Trái)
+                div.className = "flex mb-4 fade-in";
+                div.innerHTML = `
+                    <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg rounded-tl-none bg-white shadow text-gray-800 border border-gray-100">
+                        <p>${content}</p>
+                        <p class="text-[10px] text-gray-400 mt-1 text-right">${localTime}</p>
+                    </div>`;
+            } else {
+                // Tin nhắn ADMIN (Bên Phải)
+                div.className = "flex justify-end mb-4 fade-in";
+                div.innerHTML = `
+                    <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg rounded-tr-none bg-[#6D4C41] text-white shadow">
+                        <p>${content}</p>
+                        <p class="text-[10px] text-white/70 mt-1 text-right">${localTime}</p>
+                    </div>`;
+            }
+
+            chatWindow.appendChild(div);
+            chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        function updateSidebarRow(customerId, content, time, isNewMessageFromCustomer) {
+            let row = $(`#user-row-${customerId}`);
+            // Xử lý thời gian để hiển thị đúng giờ địa phương
+            let timeStr = new Date(time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            if (row.length) {
+                // Cập nhật khách hàng đã có sẵn
+                row.removeClass("new-msg-flash");
+                row.parent().prepend(row); // Đưa lên đầu
+
+                // Cập nhật nội dung preview
+                row.find(".preview-text").text(content);
+                row.find(".time-display").text(timeStr);
+
+                // Nếu là tin mới từ khách -> Hiện Badge đỏ
+                if (isNewMessageFromCustomer) {
+                    row.addClass("font-bold bg-gray-50 new-msg-flash");
+                    let badge = $(`#badge-${customerId}`);
+                    let currentCount = parseInt(badge.text().replace("+", "")) || 0;
+                    if (currentCount < 9) currentCount++; // Tăng số đếm
+                    badge.text(currentCount > 9 ? "9+" : currentCount).removeClass("hidden").addClass("flex");
+                }
+            } else {
+                // 🌟🌟🌟 LOGIC MỚI: Khách hàng chưa có trong list -> Gọi AJAX để render Row mới
+                if (!isNewMessageFromCustomer) return; // Chỉ thêm vào nếu là tin từ khách (vì admin gửi thì khách phải có sẵn)
+
+                $.get(`/Admin/Chat/GetChatUserRow`, {
+                    customerId: customerId,
+                    messageContent: content,
+                    sentAt: time
+                }).done(function(html) {
+                    // Thêm vào đầu danh sách
+                    $("#userList").prepend(html);
+                }).fail(function(jqXHR, textStatus, errorThrown) {
+                    console.error("Lỗi khi tải hàng khách hàng mới:", errorThrown);
+                });
+            }
+        }
+
+        function selectUser(element) {
+            // UI Highlight
+            $('.load-chat').removeClass('bg-gray-200 border-l-4 border-[#6D4C41]').removeClass('font-bold');
+            $(element).addClass('bg-gray-200 border-l-4 border-[#6D4C41]');
+            $(element).removeClass('font-bold bg-gray-50 new-msg-flash'); // Xóa highlight tin mới
+
+            // Xóa Badge đỏ
+            let id = $(element).data("id");
+            $(`#badge-${id}`).addClass("hidden").removeClass("flex").text("0");
+
+            // Cập nhật total unread
+            updateTotalUnreadDisplay();
+
+            // Gọi Ajax Load Chat
+            loadChatBox(id);
+        }
+
+        function loadChatBox(id) {
+            currentCustomerId = parseInt(id);
+            $("#chatBoxContainer").html('<div class="flex items-center justify-center h-full"><div class="animate-spin rounded-full h-8 w-8 border-b-2 border-[#6D4C41]"></div></div>');
+
+            $("#chatBoxContainer").load(`/Admin/Chat/ChatWith?customerId=${id}`, function() {
+                feather.replace();
+                initChatLogic(id);
+            });
+        }
+
+        function initChatLogic(customerId) {
+            const chatWindow = document.getElementById("chatWindow");
+            if(chatWindow) chatWindow.scrollTop = chatWindow.scrollHeight;
+
+            // Gửi tin nhắn
+            $("#sendBtn").off("click").on("click", function() {
+                sendMessage(customerId);
+            });
+
+            $("#messageInput").off("keypress").on("keypress", function(e) {
+                if (e.which === 13) sendMessage(customerId);
+            });
+        }
+
+        function sendMessage(customerId) {
+            let input = $("#messageInput");
+            let content = input.val().trim();
+            if (!content) return;
+
+            connection.invoke("SendMessage", parseInt(customerId), content)
+                .then(() => {
+                    input.val("");
+                    // Không cần append thủ công ở đây nữa vì server sẽ gửi lại event 'ReceiveMessage' cho Caller
+                    // xem logic trong ChatHub.cs (await Clients.Caller.SendAsync...)
+                })
+                .catch(err => console.error(err));
+        }
+
+        function updateTotalUnreadDisplay() {
+            let totalUnread = 0;
+            $("#userList .user-item").each(function() {
+                let badge = $(this).find(".badge-display");
+                let count = parseInt(badge.text().replace("+", "")) || 0;
+                totalUnread += count;
+            });
+            $("#totalUnread").text(totalUnread > 99 ? "99+" : totalUnread.toString());
+        }
+
+        // Search Filter
+        $("#searchInput").on("keyup", function() {
+            var value = $(this).val().toLowerCase();
+            $("#userList .user-item").filter(function() {
+                $(this).toggle($(this).find(".name-display").text().toLowerCase().indexOf(value) > -1)
+            });
+        });
+
+        // Cần gọi lại updateTotalUnreadDisplay khi có sự kiện thay đổi badge
+        // Hiện tại không có hàm riêng, nhưng logic đã được nhúng vào updateSidebarRow và selectUser.
+    </script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+﻿@model FurnitureSalesSystem.Models.ViewModels.OrderCreateViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+@using X.PagedList
+@using FurnitureShared.Models
+
+@{
+    bool isEdit = Model.OrderId.HasValue;
+    ViewData["Title"] = isEdit ? "Cập nhật đơn hàng" : "Tạo đơn hàng";
+}
+
+<div class="bg-white shadow-md rounded-lg p-6 border border-gray-200">
+    <div class="bg-gray-100 px-6 py-4 rounded-t-lg border-b border-gray-300">
+        <h1 class="text-xl font-bold text-gray-800">@(isEdit ? "Cập nhật đơn hàng" : "Tạo đơn hàng")</h1>
+    </div>
+    <div class="p-6">
+        <form asp-action="@(isEdit ? "Edit" : "Create")" asp-route-id="@Model.OrderId" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-red-600 font-medium mb-4"></div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="col-span-2">
+                    <h2 class="text-lg font-semibold mb-2 text-gray-700">1. Thông tin khách hàng</h2>
+                    <div class="flex flex-wrap gap-4 mb-4">
+                        <div class="w-full md:w-1/3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Khách hàng <span class="text-red-600">*</span></label>
+                            <select asp-for="CustomerId"
+                                    asp-items="ViewBag.CustomerList"
+                                    onchange="updateCustomerInfo(this.value)"
+                                    class="form-select w-full rounded-lg border-gray-300 p-2">
+                                <option value="0" selected="@(!isEdit && Model.CustomerId == 0)">-- Chọn khách hàng --</option>
+                            </select>
+                            <span asp-validation-for="CustomerId" class="text-red-500 text-sm"></span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="w-full md:w-1/3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Họ tên @(!isEdit ? "(*)" : "")</label>
+                            <input id="customer-name"
+                                         name="CustomerName"
+                                         value="@Model.CustomerName"
+                                         class="form-input w-full rounded-lg border-gray-300 p-2 @(isEdit ? "bg-gray-100" : "")"
+                                         readonly="@(isEdit)" />
+                        </div>
+                        <div class="w-full md:w-1/3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Số điện thoại @(!isEdit ? "(*)" : "")</label>
+                            <input id="customer-phone"
+                                         name="CustomerPhone"
+                                         value="@Model.CustomerPhone"
+                                         class="form-input w-full rounded-lg border-gray-300 p-2 @(isEdit ? "bg-gray-100" : "")" 
+                                         readonly="@(isEdit)" />
+                        </div>
+                        <div class="w-full md:w-1/3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Địa chỉ</label>
+                            <input id="customer-address"
+                                         name="CustomerAddress"
+                                         value="@Model.CustomerAddress"
+                                         class="form-input w-full rounded-lg border-gray-300 p-2 @(isEdit ? "bg-gray-100" : "")" 
+                                         readonly="@(isEdit)" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-2">
+                    <h2 class="text-lg font-semibold mb-2 text-gray-700">2. Danh sách sản phẩm</h2>
+                    <div id="product-container">
+                        @* Đảm bảo Model.Products không null trước khi gọi ToPagedList *@
+                        @if (Model.Products != null)
+                        {
+                            @await Html.PartialAsync("_ProductListPartial", Model.Products.ToPagedList(1, 8))
+                        }
+                    </div>
+                    <table class="w-full border text-sm" id="products-table">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-2">Sản phẩm</th>
+                                <th class="p-2">Đơn giá</th>
+                                <th class="p-2">Số lượng</th>
+                                <th class="p-2">Thành tiền</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="product-items">
+                            @for (int i = 0; i < Model.Items.Count; i++)
+                            {
+                                var item = Model.Items[i];
+                                var product = Model.Products?.FirstOrDefault(p => p.Id == item.ProductId);
+                                <tr>
+                                    <td class="p-2">@product?.Name</td>
+                                    <td class="p-2" data-price="@item.UnitPrice">@item.UnitPrice.ToString("N0")</td>
+                                    <td class="p-2">
+                                        <input type="number" name="Items[@i].Quantity" value="@item.Quantity" class="form-input" oninput="updateTotal()" />
+                                        <input type="hidden" name="Items[@i].ProductId" value="@item.ProductId" />
+                                        <input type="hidden" name="Items[@i].UnitPrice" value="@item.UnitPrice" />
+                                    </td>
+                                    <td class="p-2" data-row-total>@((item.Quantity * item.UnitPrice).ToString("N0"))</td>
+                                    <td class="p-2">
+                                        <button type="button" class="text-red-500" onclick="this.closest('tr').remove(); updateTotal()">❌</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    <div class="mt-4 p-4 border-t border-gray-200 bg-gray-50 rounded-b-lg space-y-2">
+                        <div class="flex justify-between font-semibold text-gray-600">
+                            <span>Tổng tiền hàng (SubTotal):</span> 
+                            <span id="sub-total-amount">0 ₫</span>
+                        </div>
+                        <div class="flex justify-between font-semibold text-blue-600" id="discount-row" style="display:none;">
+                            <span>Chiết khấu thành viên (<span id="discount-percent">0%</span>):</span> 
+                            <span id="discount-amount">- 0 ₫</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-lg text-green-700 border-t pt-2 border-green-200">
+                            <span>TỔNG THANH TOÁN:</span> 
+                            <span id="total-amount">0 ₫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-span-2">
+                    <h2 class="text-lg font-semibold mb-2 text-gray-700">3. Tuỳ chọn đơn hàng</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-4">
+                        <div>
+                            <label class="block mb-1">Ghi chú nội bộ:</label>
+                            <textarea asp-for="InternalNote" class="form-textarea w-full border rounded-lg p-2 h-32"></textarea>
+                        </div>
+                        <div>
+                            <label class="block mb-1">Ghi chú cho khách:</label>
+                            <textarea asp-for="CustomerNote" class="form-textarea w-full border rounded-lg p-2 h-32"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-1">Trạng thái đơn hàng:</label>
+
+                        @if (isEdit)
+                        {
+                            <select asp-for="Status"
+                                             class="form-select w-full md:w-1/3 border rounded-lg p-2">
+                                @* Cập nhật các trạng thái mới *@
+                                <option value="@OrderStatus.Pending" selected="@(Model.Status == OrderStatus.Pending)">Chờ xác nhận</option>
+                                <option value="@OrderStatus.Confirmed" selected="@(Model.Status == OrderStatus.Confirmed)">Đã xác nhận</option>
+                                <option value="@OrderStatus.Picking" selected="@(Model.Status == OrderStatus.Picking)">Đang lấy hàng</option>
+                                <option value="@OrderStatus.Shipping" selected="@(Model.Status == OrderStatus.Shipping)">Đang giao hàng</option>
+                                <option value="@OrderStatus.Delivered" selected="@(Model.Status == OrderStatus.Delivered)">Đã giao thành công</option>
+                                <option value="@OrderStatus.Cancelled" selected="@(Model.Status == OrderStatus.Cancelled)">Đã hủy</option>
+                            </select>
+                        }
+                        else
+                        {
+                            <span class="form-text w-full p-2 border rounded-lg inline-block md:w-1/3 bg-gray-100 font-semibold text-green-700">
+                                Đã xác nhận
+                            </span>
+                            <input type="hidden" asp-for="Status" value="@OrderStatus.Confirmed" />
+                        }
+
+                        <span asp-validation-for="Status" class="text-red-500 text-sm"></span>
+                    </div>
+
+                </div>
+
+                <div class="col-span-2">
+                    <h2 class="text-lg font-semibold mb-2 text-gray-700">4. Thông tin hệ thống</h2>
+                    <p>Ngày tạo: @(isEdit ? Model.OrderDate.ToString("dd/MM/yyyy HH:mm") : DateTime.Now.ToString("dd/MM/yyyy HH:mm"))</p>
+                    <p>Người tạo: <strong>@(Model.CreatedBy ?? User.Identity?.Name)</strong></p>
+                </div>
+
+                <div class="col-span-2 flex gap-4">
+                    <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700 transition">
+                        @(isEdit ? "Cập nhật đơn hàng" : "Tạo đơn hàng")
+                    </button>
+                    <a asp-action="Index" class="bg-gray-400 text-white px-6 py-2 rounded-lg hover:bg-gray-500 transition">Hủy</a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+// --- 1. Products ---
+        let rawProducts = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+            ((IEnumerable<FurnitureShared.Models.Product>)(ViewBag.Products ?? new List<FurnitureShared.Models.Product>())).Select(p => new {
+                Id = p.Id,
+                Name = p.Name,
+                FinalPrice = p.FinalPrice,
+                Quantity = p.Quantity,
+                Image = p.Image,
+                CategoryName = p.Category?.Name
+            })
+        ));
+        
+// --- 2. Customers (ĐÃ CẬP NHẬT để lấy DiscountRate) ---
+        let rawCustomers = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(
+            ((IEnumerable<FurnitureShared.Models.Customer>)(ViewBag.Customers ?? new List<FurnitureShared.Models.Customer>())).Select(c => new { 
+                Id = c.Id,
+                FullName = c.FullName,
+                Address = c.Address,
+                Phone = c.Phone,
+                DiscountRate = c.GetDiscountPercentage() 
+            })
+        ));
+        
+        // Gán vào biến JavaScript
+        let products = rawProducts;
+        let customers = rawCustomers;
+        let currentCustomerDiscountRate = 0; // Biến toàn cục để lưu chiết khấu hiện tại
+
+        let itemIndex = @Model.Items.Count; 
+
+        document.addEventListener("DOMContentLoaded", function () {
+            setupPaginationAjax();
+            bindAddToOrder();
+            
+            const initialCustomerId = document.getElementById("CustomerId").value;
+            if (initialCustomerId && initialCustomerId != "0") {
+                updateCustomerInfo(initialCustomerId, true); // Chạy lần đầu, ép áp dụng chiết khấu
+            } else {
+                updateTotal(); // Nếu không có khách hàng, chỉ tính tổng sản phẩm
+            }
+
+            // ⭐ LOGIC KIỂM SOÁT READONLY/DISABLED ⭐
+            const customerSelect = document.getElementById("CustomerId");
+            if (!@isEdit.ToString().ToLower()) {
+                customerSelect.addEventListener("change", function() {
+                    const isSelected = this.value != "0" && this.value != "";
+                    document.getElementById("customer-name").readOnly = isSelected;
+                    document.getElementById("customer-phone").readOnly = isSelected;
+                    document.getElementById("customer-address").readOnly = isSelected;
+
+                    // Thay đổi màu nền để thể hiện trạng thái readonly
+                    document.getElementById("customer-name").classList.toggle("bg-gray-100", isSelected);
+                    document.getElementById("customer-phone").classList.toggle("bg-gray-100", isSelected);
+                    document.getElementById("customer-address").classList.toggle("bg-gray-100", isSelected);
+                });
+                customerSelect.dispatchEvent(new Event('change'));
+            }
+        });
+
+        // Cập nhật thông tin khách hàng VÀ TỶ LỆ GIẢM GIÁ
+        function updateCustomerInfo(id, isInitialLoad = false) {
+            const customer = customers.find(c => c.Id == id);
+            
+            if (customer) {
+                document.getElementById("customer-name").value = customer.FullName;
+                document.getElementById("customer-address").value = customer.Address;
+                document.getElementById("customer-phone").value = customer.Phone;
+                
+                // 🔥 CẬP NHẬT: Lưu tỷ lệ giảm giá
+                currentCustomerDiscountRate = customer.DiscountRate;
+            } else {
+                // Nếu chọn "Chọn khách hàng" (value=0 hoặc rỗng) thì reset
+                if (id == "0" || id == "" || !isInitialLoad) {
+                    document.getElementById("customer-name").value = "";
+                    document.getElementById("customer-address").value = "";
+                    document.getElementById("customer-phone").value = "";
+                    
+                    // 🔥 CẬP NHẬT: Reset tỷ lệ giảm giá
+                    currentCustomerDiscountRate = 0; 
+                }
+            }
+            
+            // GỌI LẠI TOTAL để áp dụng chiết khấu mới
+            updateTotal();
+        }
+
+        // --- Các hàm AJAX và AddProductRow (giữ nguyên logic) ---
+
+        function setupPaginationAjax() {
+            document.querySelectorAll("#product-container .ajax-pagination a").forEach(link => {
+                link.addEventListener("click", function (e) {
+                    e.preventDefault();
+                    const url = this.href;
+                    
+                    const container = document.getElementById("product-container");
+                    container.style.opacity = 0.5; 
+
+                    fetch(url)
+                        .then(res => res.text())
+                        .then(html => {
+                            document.getElementById("product-container").innerHTML = html;
+                            setupPaginationAjax(); 
+                            bindAddToOrder();     
+                            if (typeof feather !== 'undefined') {
+                                feather.replace();
+                            }
+                        })
+                        .finally(() => {
+                            document.getElementById("product-container").style.opacity = 1;
+                        });
+                });
+            });
+        }
+
+        function bindAddToOrder() {
+            document.querySelectorAll(".add-to-order").forEach(btn => {
+                btn.removeEventListener("click", addToOrderHandler);
+                btn.addEventListener("click", addToOrderHandler);
+            });
+        }
+
+        function addToOrderHandler(e) {
+            const btn = e.currentTarget;
+            const id = btn.dataset.id;
+            const name = btn.dataset.name;
+            const price = parseFloat(btn.dataset.price);
+            const stock = parseInt(btn.dataset.stock);
+
+            addProductRow(id, name, price, stock);
+        }
+
+        function addProductRow(productId, productName, price, stock) {
+            const tbody = document.getElementById("product-items");
+            const existingRow = Array.from(tbody.children).find(row => {
+                const input = row.querySelector(`input[name$=".ProductId"]`);
+                return input && input.value == productId;
+            });
+
+            if (existingRow) {
+                const qtyInput = existingRow.querySelector(`input[name$=".Quantity"]`);
+                let newQty = parseInt(qtyInput.value) + 1;
+                if (newQty > stock) {
+                    alert(`Số lượng tồn kho không đủ! Chỉ còn ${stock} sản phẩm.`);
+                    return;
+                }
+                qtyInput.value = newQty;
+                updateTotal();
+                return;
+            }
+
+            const row = document.createElement("tr");
+            const currentIndex = itemIndex++;
+
+            const nameTd = tdWrap(document.createTextNode(productName));
+            
+            const priceTd = tdWrap(document.createTextNode(price.toLocaleString()));
+            priceTd.dataset.price = price; // Lưu giá vào thuộc tính data
+
+            const quantityInput = document.createElement("input");
+            quantityInput.type = "number";
+            quantityInput.name = `Items[${currentIndex}].Quantity`;
+            quantityInput.classList.add("form-input");
+            quantityInput.value = 1;
+            quantityInput.min = 1;
+            quantityInput.max = stock;
+            quantityInput.oninput = function () {
+                if (parseInt(this.value) > stock) {
+                    alert(`Số lượng tồn kho không đủ! Chỉ còn ${stock} sản phẩm.`);
+                    this.value = stock;
+                }
+                updateTotal();
+            };
+
+            const hiddenId = document.createElement("input");
+            hiddenId.type = "hidden";
+            hiddenId.name = `Items[${currentIndex}].ProductId`;
+            hiddenId.value = productId;
+
+            const hiddenPrice = document.createElement("input");
+            hiddenPrice.type = "hidden";
+            hiddenPrice.name = `Items[${currentIndex}].UnitPrice`;
+            hiddenPrice.value = price;
+
+            const quantityTd = tdWrap(quantityInput);
+            quantityTd.appendChild(hiddenId);
+            quantityTd.appendChild(hiddenPrice);
+
+            const totalTd = document.createElement("td");
+            totalTd.classList.add("p-2");
+            totalTd.dataset.rowTotal = true; // Đánh dấu để dễ tìm
+            totalTd.innerText = price.toLocaleString();
+
+            const removeBtn = document.createElement("button");
+            removeBtn.type = "button";
+            removeBtn.innerText = "❌";
+            removeBtn.classList.add("text-red-500");
+            removeBtn.onclick = () => {
+                tbody.removeChild(row);
+                updateTotal();
+            };
+            const removeTd = tdWrap(removeBtn);
+
+            row.appendChild(nameTd);
+            row.appendChild(priceTd);
+            row.appendChild(quantityTd);
+            row.appendChild(totalTd);
+            row.appendChild(removeTd);
+
+            tbody.appendChild(row);
+            updateTotal();
+        }
+
+
+        function tdWrap(elem) {
+            const td = document.createElement("td");
+            td.classList.add("p-2");
+            td.appendChild(elem);
+            return td;
+        }
+
+        // CẬP NHẬT HÀM TÍNH TỔNG TIỀN (ÁP DỤNG CHIẾT KHẤU)
+        function updateTotal() {
+            let subTotal = 0;
+            document.querySelectorAll("#product-items tr").forEach(row => {
+                const qty = parseInt(row.querySelector('input[name$=".Quantity"]').value || 0);
+                const price = parseFloat(row.querySelector('input[name$=".UnitPrice"]').value || 0);
+                const totalCell = row.querySelector('[data-row-total]');
+                const rowTotal = qty * price;
+                
+                if (totalCell) {
+                    totalCell.innerText = rowTotal.toLocaleString();
+                }
+                subTotal += rowTotal;
+            });
+            
+            // ÁP DỤNG CHIẾT KHẤU THÀNH VIÊN
+            let total = subTotal;
+            let discountAmount = 0;
+            let discountPercent = 0;
+
+            if (currentCustomerDiscountRate > 0) {
+                discountAmount = subTotal * currentCustomerDiscountRate;
+                total = subTotal - discountAmount;
+                discountPercent = currentCustomerDiscountRate * 100;
+            }
+
+            // HIỂN THỊ KẾT QUẢ
+            document.getElementById("sub-total-amount").innerText = subTotal.toLocaleString() + ' ₫';
+            document.getElementById("total-amount").innerText = total.toLocaleString() + ' ₫';
+            
+            const discountRow = document.getElementById("discount-row");
+            const discountPercentSpan = document.getElementById("discount-percent");
+            const discountAmountSpan = document.getElementById("discount-amount");
+            
+            if (discountAmount > 0) {
+                discountPercentSpan.innerText = discountPercent + '%';
+                discountAmountSpan.innerText = '- ' + discountAmount.toLocaleString() + ' ₫';
+                discountRow.style.display = 'flex';
+            } else {
+                discountRow.style.display = 'none';
+            }
+        }
+    </script>
+}

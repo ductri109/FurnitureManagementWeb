@@ -1,0 +1,141 @@
+﻿@model FurnitureSalesSystemCustomerSite.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<section class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-2 rounded-xl overflow-hidden shadow-2xl">
+
+        <!-- Bên trái - Form -->
+        <div class="bg-white p-8 sm:p-12">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-primary mb-2">Create Your Account</h2>
+                <p class="text-gray-600">Join our furniture community today</p>
+            </div>
+
+            <form asp-action="Register" method="post" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label asp-for="FullName" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                        <div class="relative">
+                            <i data-feather="user" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input asp-for="FullName" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus focus:outline-none focus:border-primary transition" placeholder="Nguyễn Văn A" />
+                        </div>
+                        <span asp-validation-for="FullName" class="text-red-500 text-sm"></span>
+                    </div>
+                    <div>
+                        <label asp-for="Username" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                        <div class="relative">
+                            <i data-feather="user" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            <input asp-for="Username" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus focus:outline-none focus:border-primary transition" placeholder="ten_dang_nhap" />
+                        </div>
+                        <span asp-validation-for="Username" class="text-red-500 text-sm"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <label asp-for="Email" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <div class="relative">
+                        <i data-feather="mail" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input asp-for="Email" type="email" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus focus:outline-none focus:border-primary transition" placeholder="email@domain.com" />
+                    </div>
+                    <span asp-validation-for="Email" class="text-red-500 text-sm"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Phone" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <div class="relative">
+                        <i data-feather="phone" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input asp-for="Phone" type="text" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus focus:outline-none focus:border-primary transition" placeholder="0123456789" />
+                    </div>
+                    <span asp-validation-for="Phone" class="text-red-500 text-sm"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Password" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <div class="relative">
+                        <i data-feather="lock" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input asp-for="Password" type="password" id="password" class="w-full pl-10 pr-10 py-3 border border-gray-300 rounded-lg input-focus focus:outline-none focus:border-primary transition" placeholder="••••••••" />
+                        <button type="button" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary" id="togglePassword">
+                            <i data-feather="eye"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-red-500 text-sm"></span>
+                    <p class="mt-1 text-xs text-gray-500">Mật khẩu ít nhất 8 ký tự</p>
+                </div>
+
+                <div>
+                    <label asp-for="ConfirmPassword" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <div class="relative">
+                        <i data-feather="lock" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        <input asp-for="ConfirmPassword" type="password" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg input-focus focus:outline-none focus:border-primary transition" placeholder="••••••••" />
+                    </div>
+                    <span asp-validation-for="ConfirmPassword" class="text-red-500 text-sm"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Address" class="block text-sm font-medium text-gray-700 mb-1"></label>
+                    <input asp-for="Address" class="w-full pl-4 pr-4 py-3 border border-gray-300 rounded-lg input-focus focus:outline-none focus:border-primary transition" placeholder="Hà Nội, Việt Nam" />
+                    <span asp-validation-for="Address" class="text-red-500 text-sm"></span>
+                </div>
+
+                <button type="submit" class="w-full bg-primary hover:bg-secondary text-white font-bold py-3 px-4 rounded-lg transition duration-300 transform hover:scale-[1.02]">
+                    Tạo tài khoản
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">
+                    Bạn đã có tài khoản?
+                    <a asp-controller="Account" asp-action="Login" class="text-primary font-medium hover:text-secondary">Đăng nhập</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Bên phải - Hình ảnh -->
+        <div class="hidden lg:block auth-bg relative">
+            <div class="absolute inset-0 bg-primary bg-opacity-30 flex items-center justify-center p-12 text-white">
+                <div class="text-center">
+                    <h3 class="text-3xl font-bold mb-4">Chào mừng đến với AmLive</h3>
+                    <p class="mb-6">Tham gia cộng đồng yêu thích nội thất và nhận quyền truy cập bộ sưu tập độc quyền cùng ưu đãi dành riêng cho thành viên.</p>
+                    <div class="space-y-4">
+                        <div class="flex items-center">
+                            <i data-feather="check-circle" class="mr-2 text-secondary"></i>
+                            <span>Giảm 10% cho đơn hàng đầu tiên</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i data-feather="check-circle" class="mr-2 text-secondary"></i>
+                            <span>Truy cập sớm bộ sưu tập mới</span>
+                        </div>
+                        <div class="flex items-center">
+                            <i data-feather="check-circle" class="mr-2 text-secondary"></i>
+                            <span>Gợi ý thiết kế cá nhân hóa</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        feather.replace();
+
+        document.getElementById('togglePassword').addEventListener('click', function() {
+          const passwordInput = document.getElementById('password');
+          const icon = this.querySelector('i');
+
+          if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.setAttribute('data-feather', 'eye-off');
+          } else {
+            passwordInput.type = 'password';
+            icon.setAttribute('data-feather', 'eye');
+          }
+          feather.replace();
+        });
+    </script>
+}

@@ -1,0 +1,125 @@
+﻿@model X.PagedList.IPagedList<FurnitureShared.Models.Product>
+@using X.PagedList.Mvc.Core
+@using X.PagedList.Web.Common
+
+@{
+    Layout = null;
+}
+
+<div class="mb-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4" id="product-list-grid">
+        @foreach (var product in Model)
+        {
+            // ... (HTML cho Product Card giữ nguyên) ...
+            bool isOutOfStock = product.Quantity <= 0;
+            bool hasDiscount = product.Price > product.FinalPrice; 
+            int discountPercent = 0;
+            if (hasDiscount && product.Price > 0)
+            {
+                discountPercent = (int)Math.Round((1 - (product.FinalPrice / product.Price)) * 100);
+            }
+
+            <div class="product-card bg-white rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition p-3 flex flex-col relative group">
+                
+                <div class="relative w-full aspect-square mb-3 overflow-hidden rounded-md bg-gray-100">
+                    <img src="@product.Image" alt="@product.Name"
+                            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105 @(isOutOfStock ? "opacity-50 grayscale" : "")" />
+
+                    @if (isOutOfStock)
+                    {
+                        <span class="absolute top-2 left-2 bg-gray-800 text-white text-[10px] font-bold px-2 py-1 rounded">
+                            HẾT HÀNG
+                        </span>
+                    }
+
+                    @if (hasDiscount && !isOutOfStock)
+                    {
+                        <span class="absolute top-2 right-2 bg-red-600 text-white text-[10px] font-bold px-2 py-1 rounded shadow-sm">
+                            -@discountPercent%
+                        </span>
+                    }
+                </div>
+
+                <div class="flex-1 flex flex-col">
+                    <h3 class="text-sm font-semibold text-gray-800 line-clamp-2 mb-1" title="@product.Name">@product.Name</h3>
+                    
+                    <div class="mt-auto">
+                        <div class="flex items-end gap-2 mb-2">
+                            @if (hasDiscount)
+                            {
+                                <span class="text-sm font-bold text-red-600">@product.FinalPrice.ToString("N0") ₫</span>
+                                <span class="text-xs text-gray-400 line-through">@product.Price.ToString("N0")</span>
+                            }
+                            else
+                            {
+                                <span class="text-sm font-bold text-gray-800">@product.Price.ToString("N0") ₫</span>
+                            }
+                        </div>
+                        
+                        <div class="flex justify-between items-center text-xs text-gray-500 mb-3">
+                            <span>Kho: <b class="@(product.Quantity < 5 ? "text-orange-500" : "")">@product.Quantity</b></span>
+                        </div>
+
+                        <button type="button"
+                                class="add-to-order w-full py-2 px-3 rounded-md text-sm font-medium transition-colors flex items-center justify-center gap-2
+                                    @(isOutOfStock ? "bg-gray-100 text-gray-400 cursor-not-allowed" : "bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800 shadow-sm")"
+                                data-id="@product.Id"
+                                data-name="@product.Name"
+                                data-price="@product.FinalPrice" 
+                                data-stock="@product.Quantity"
+                                @(isOutOfStock ? "disabled" : "")>
+                            @if (isOutOfStock)
+                            {
+                                 <i data-feather="slash" class="w-4 h-4"></i> <span>Hết hàng</span>
+                            }
+                            else
+                            {
+                                 <i data-feather="plus-circle" class="w-4 h-4"></i> <span>Thêm</span>
+                            }
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-6 flex justify-end ajax-pagination">
+        @Html.PagedListPager(
+            Model,
+            // Giả định bạn có Action tên là "LoadProductsPartial" trong Order Controller
+            page => Url.Action("LoadProductsPartial", new { page }),
+            new PagedListRenderOptions
+            {
+                UlElementClasses = new[] { "flex", "items-center", "gap-1", "pagination-list" }, // Class định danh
+                LiElementClasses = new[] { "inline-block" },
+                PageClasses = new[] {
+                    "px-3", "py-1", "rounded", "border", "border-gray-300",
+                    "text-gray-600", "text-sm", "bg-white", "hover:bg-blue-50", "hover:text-blue-600", "transition", "cursor-pointer"
+                },
+                ActiveLiElementClass = "active-page-item", // Class riêng cho li active
+                
+                DisplayLinkToFirstPage = PagedListDisplayMode.Always,
+                DisplayLinkToLastPage = PagedListDisplayMode.Always,
+                LinkToFirstPageFormat = "«",
+                LinkToPreviousPageFormat = "‹",
+                LinkToNextPageFormat = "›",
+                LinkToLastPageFormat = "»"
+            })
+    </div>
+    
+    <style>
+        /* ... (CSS giữ nguyên) ... */
+        .pagination-list .active-page-item a,
+        .pagination-list .active-page-item span {
+            background-color: #2563eb !important;
+            border-color: #2563eb !important;
+            color: #ffffff !important;
+            pointer-events: none;
+        }
+        .pagination-list .disabled a {
+            opacity: 0.5;
+            pointer-events: none;
+            background-color: #f3f4f6;
+        }
+    </style>
+</div>

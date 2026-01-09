@@ -1,0 +1,31 @@
+﻿@using FurnitureSalesSystem.ViewModels
+@model Tuple<AdminChatUserViewModel, string>
+@{
+    var c = Model.Item1;
+    var previewText = Model.Item2;
+    var unreadClass = c.UnreadCount > 0 ? "font-bold bg-gray-50 new-msg-flash" : "";
+    var badgeDisplay = c.UnreadCount > 0 ? "flex" : "hidden";
+}
+
+<div class="flex items-center p-3 hover:bg-gray-100 rounded-lg cursor-pointer transition duration-150 load-chat user-item @unreadClass"
+     data-id="@c.Id" id="user-row-@c.Id" onclick="selectUser(this)">
+
+    <div class="relative shrink-0">
+        <img src="https://ui-avatars.com/api/?name=@c.FullName&background=random&color=fff" class="w-12 h-12 rounded-full" alt="Avt">
+        <div id="badge-@c.Id" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full text-white text-[10px] items-center justify-center border-2 border-white @badgeDisplay">
+            @(c.UnreadCount > 9 ? "9+" : c.UnreadCount)
+        </div>
+    </div>
+
+    <div class="ml-3 overflow-hidden flex-1">
+        <div class="flex justify-between items-center">
+            <h3 class="font-medium text-gray-900 truncate name-display">@c.FullName</h3>
+            <span class="text-[10px] text-gray-400 time-display">
+                @(c.LastMessageTime?.ToLocalTime().ToString("HH:mm"))
+            </span>
+        </div>
+        <p class="text-sm text-gray-500 truncate preview-text">
+            @previewText
+        </p>
+    </div>
+</div>

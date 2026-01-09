@@ -1,0 +1,268 @@
+﻿@model List<FurnitureShared.Models.Product>
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
+@{
+    Layout = "_Layout";
+    var customerName = HttpContextAccessor.HttpContext?.Session.GetString("CustomerName");
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+
+    // Xác định tiêu đề cho Hero Section
+    var currentCategory = ViewBag.Category != null ? ViewBag.Category.ToString() : "Tất Cả Sản Phẩm";
+}
+
+<style>
+    input[type=range]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 16px;
+        width: 16px;
+        border-radius: 50%;
+        background: #8B5A2B; /* Primary Color */
+        cursor: pointer;
+        margin-top: -6px;
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+        width: 100%;
+        height: 4px;
+        cursor: pointer;
+        background: #e5e7eb;
+        border-radius: 2px;
+    }
+</style>
+
+<div class="relative bg-gray-900 h-64 flex items-center justify-center">
+    <div class="absolute inset-0 overflow-hidden">
+        <img src="http://static.photos/indoor/1200x630/15" alt="Background" class="w-full h-full object-cover opacity-60">
+    </div>
+
+    <div class="relative z-10 text-center px-4">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-3">@currentCategory</h1>
+        <p class="text-lg text-gray-200">Khám phá không gian sống đẳng cấp cùng AmLive</p>
+    </div>
+</div>
+
+<section class="py-12 bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-6 flex flex-col lg:flex-row gap-8">
+
+        <aside class="w-full lg:w-1/4">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 sticky top-24">
+                <div class="flex items-center space-x-2 mb-6 border-b pb-4">
+                    <i data-feather="filter" class="text-primary w-5 h-5"></i>
+                    <h3 class="font-bold text-lg text-gray-800">Bộ Lọc</h3>
+                </div>
+
+                <form method="get">
+                    <div class="mb-8">
+                        <h4 class="font-semibold text-gray-700 mb-3 text-sm uppercase tracking-wide">Danh Mục</h4>
+                        <div class="relative">
+                            <select name="category" class="w-full appearance-none bg-gray-50 border border-gray-200 text-gray-700 py-3 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:bg-white focus:border-primary focus:ring-1 focus:ring-primary transition">
+                                <option value="">Tất cả danh mục</option>
+                                @foreach (var cat in categories)
+                                {
+                                    var isSelected = ViewBag.Category != null && ViewBag.Category.ToString() == cat;
+                                    if (isSelected)
+                                    {
+                                        <option value="@cat" selected="selected">@cat</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@cat">@cat</option>
+                                    }
+                                }
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                                <i data-feather="chevron-down" class="w-4 h-4"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <h4 class="font-semibold text-gray-700 mb-3 text-sm uppercase tracking-wide">Khoảng Giá</h4>
+
+                        <div class="flex justify-between mb-4 text-sm font-medium text-primary">
+                            <span id="minLabel">@String.Format("{0:N0} đ", ViewBag.MinPrice ?? 0)</span>
+                            <span id="maxLabel">@String.Format("{0:N0} đ", ViewBag.MaxPrice ?? 15000000)</span>
+                        </div>
+
+                        <input type="range" id="priceRange" min="0" max="15000000" step="50000" value="@((ViewBag.MaxPrice ?? 15000000))" class="w-full bg-transparent appearance-none cursor-pointer">
+
+                        <div class="flex items-center justify-between mt-4 gap-3">
+                            <div class="relative w-1/2">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">Min</span>
+                                <input type="number" id="minPrice" name="minPrice" value="@(ViewBag.MinPrice ?? 0)" class="w-full pl-10 pr-2 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none text-right">
+                            </div>
+                            <div class="relative w-1/2">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs">Max</span>
+                                <input type="number" id="maxPrice" name="maxPrice" value="@(ViewBag.MaxPrice ?? 15000000)" class="w-full pl-10 pr-2 py-2 border border-gray-200 rounded-lg text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none text-right">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full bg-primary hover:bg-[#6D4C41] text-white font-medium py-3 px-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                        <i data-feather="check-circle" class="w-4 h-4"></i> Áp Dụng
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="flex-1">
+            <div class="mb-6 flex justify-between items-center">
+                <p class="text-gray-500 text-sm">Hiển thị <span class="font-bold text-gray-800">@Model.Count</span> sản phẩm</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                @foreach (var product in Model)
+                {
+                    var isOutOfStock = product.Quantity <= 0;
+
+                    <div class="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-500 flex flex-col relative h-full">
+
+                        <div class="relative overflow-hidden h-72 bg-gray-100">
+                            <img src="@product.Image" alt="@product.Name"
+                                 class="w-full h-full object-cover transition duration-700 group-hover:scale-110 @(isOutOfStock ? "grayscale opacity-70" : "")">
+
+                            <div class="absolute top-3 left-3 flex flex-col gap-2 z-10">
+                                @if (isOutOfStock)
+                                {
+                                    <span class="bg-gray-900 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">Hết Hàng</span>
+                                }
+                                else
+                                {
+                                    if (product.IsOnSale)
+                                    {
+                                        <span class="bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg animate-pulse">
+                                            -@product.DiscountPercentage%
+                                        </span>
+                                    }
+                                    else if (product.CreatedAt > DateTime.Now.AddDays(-7))
+                                    {
+                                        <span class="bg-blue-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg">MỚI</span>
+                                    }
+                                }
+                            </div>
+
+                            <button class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-sm hover:bg-red-50 hover:text-red-500 transition-all duration-300 text-gray-400 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                                <i data-feather="heart" class="w-4 h-4"></i>
+                            </button>
+
+                            @if (!isOutOfStock)
+                            {
+                                <div class="absolute bottom-4 inset-x-4 flex justify-center gap-3 opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300 z-10">
+                                    <button onclick="addToCart(@product.Id, 1)"
+                                            class="flex-1 bg-white text-primary hover:bg-primary hover:text-white py-2.5 rounded-lg shadow-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors border border-gray-100" title="Thêm vào giỏ">
+                                        <i data-feather="shopping-cart" class="w-4 h-4"></i> Thêm
+                                    </button>
+                                    <a href="/Products/Detail/@product.Id"
+                                       class="w-10 h-10 bg-white text-gray-600 hover:text-primary rounded-lg shadow-lg flex items-center justify-center transition-colors border border-gray-100" title="Xem chi tiết">
+                                        <i data-feather="eye" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="p-5 flex flex-col flex-grow">
+                            <div class="text-xs font-medium text-gray-400 mb-1 uppercase tracking-wider">
+                                @(product.Category?.Name ?? "Nội thất")
+                            </div>
+
+                            <h3 class="font-bold text-gray-800 text-lg mb-2 truncate group-hover:text-primary transition-colors" title="@product.Name">
+                                <a href="/Products/Detail/@product.Id">@product.Name</a>
+                            </h3>
+
+                            <div class="mt-auto pt-4 border-t border-gray-50 flex justify-between items-end">
+                                <div class="flex flex-col">
+                                    @if (product.IsOnSale && !isOutOfStock)
+                                    {
+                                        <span class="text-xs text-gray-400 line-through mb-0.5">@product.Price.ToString("N0") ₫</span>
+                                        <span class="font-bold text-red-600 text-xl">@product.FinalPrice.ToString("N0") ₫</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-transparent mb-0.5 select-none">.</span>
+                                        <span class="font-bold text-primary text-xl">@product.Price.ToString("N0") ₫</span>
+                                    }
+                                </div>
+
+                                <div class="flex text-yellow-400 text-xs gap-0.5 mb-1">
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (ViewBag.TotalPages > 1)
+            {
+                <div class="flex justify-center mt-12 mb-8">
+                    <nav class="flex items-center gap-2 bg-white p-2 rounded-full shadow-sm border border-gray-100">
+                        <a asp-action="Index"
+                           asp-route-page="@(ViewBag.CurrentPage - 1)"
+                           asp-route-category="@ViewBag.Category"
+                           asp-route-minPrice="@ViewBag.MinPrice"
+                           asp-route-maxPrice="@ViewBag.MaxPrice"
+                           class="w-10 h-10 flex items-center justify-center rounded-full transition-colors @(ViewBag.CurrentPage == 1 ? "text-gray-300 pointer-events-none" : "text-gray-600 hover:bg-gray-100 hover:text-primary")">
+                            <i data-feather="chevron-left" class="w-5 h-5"></i>
+                        </a>
+
+                        @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                        {
+                            <a asp-action="Index"
+                               asp-route-page="@i"
+                               asp-route-category="@ViewBag.Category"
+                               asp-route-minPrice="@ViewBag.MinPrice"
+                               asp-route-maxPrice="@ViewBag.MaxPrice"
+                               class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-medium transition-all @(i == ViewBag.CurrentPage ? "bg-primary text-white shadow-md scale-105" : "text-gray-600 hover:bg-gray-100 hover:text-primary")">
+                                @i
+                            </a>
+                        }
+
+                        <a asp-action="Index"
+                           asp-route-page="@(ViewBag.CurrentPage + 1)"
+                           asp-route-category="@ViewBag.Category"
+                           asp-route-minPrice="@ViewBag.MinPrice"
+                           asp-route-maxPrice="@ViewBag.MaxPrice"
+                           class="w-10 h-10 flex items-center justify-center rounded-full transition-colors @(ViewBag.CurrentPage == ViewBag.TotalPages ? "text-gray-300 pointer-events-none" : "text-gray-600 hover:bg-gray-100 hover:text-primary")">
+                            <i data-feather="chevron-right" class="w-5 h-5"></i>
+                        </a>
+                    </nav>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<script>
+    const priceRange = document.getElementById("priceRange");
+    const minPriceInput = document.getElementById("minPrice");
+    const maxPriceInput = document.getElementById("maxPrice");
+    const minLabel = document.getElementById("minLabel");
+    const maxLabel = document.getElementById("maxLabel");
+
+    const formatCurrency = (value) => {
+        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(value);
+    }
+
+    priceRange.addEventListener("input", function() {
+        maxPriceInput.value = this.value;
+        maxLabel.textContent = formatCurrency(this.value);
+    });
+
+    minPriceInput.addEventListener("input", function() {
+        minLabel.textContent = formatCurrency(this.value);
+    });
+
+    maxPriceInput.addEventListener("input", function() {
+        maxLabel.textContent = formatCurrency(this.value);
+        priceRange.value = this.value;
+    });
+</script>
+<script>
+    if (typeof feather !== 'undefined') {
+        feather.replace();
+    }
+</script>

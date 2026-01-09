@@ -1,0 +1,22 @@
+﻿@{
+    ViewData["Title"] = "Chat với Admin";
+    var customerId = ViewBag.CustomerId;  // controller inject
+}
+<div class="container p-3">
+    <h3>💬 Chat với Admin</h3>
+
+    <div id="chatWindow"
+         style="height:400px; overflow-y:auto; background:#f1f1f1; padding:15px; border-radius:6px;">
+    </div>
+
+    <div class="input-group mt-3">
+        <input id="messageInput" type="text" class="form-control" placeholder="Nhập tin nhắn..." />
+        <button id="sendBtn" class="btn btn-primary">Gửi</button>
+    </div>
+</div>
+
+<script>
+    const customerId = "@customerId";
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
+<script src="~/js/customer-chat.js"></script>

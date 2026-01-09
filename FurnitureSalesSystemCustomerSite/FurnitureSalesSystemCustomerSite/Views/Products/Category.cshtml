@@ -1,0 +1,180 @@
+﻿@model List<FurnitureShared.Models.Product>
+@{
+    ViewData["Title"] = ViewBag.CategoryName ?? "Sản Phẩm";
+}
+
+<div class="relative bg-gray-900 h-64 flex items-center justify-center">
+    <div class="absolute inset-0 overflow-hidden">
+        <img src="http://static.photos/indoor/1200x630/18" alt="Category Background" class="w-full h-full object-cover opacity-60">
+    </div>
+
+    <div class="relative z-10 text-center px-4">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-3">
+            @(ViewBag.CategoryName ?? "Tất cả sản phẩm")
+        </h1>
+        <div class="flex items-center justify-center gap-2 text-gray-200">
+            <i data-feather="grid" class="w-4 h-4"></i>
+            <span class="text-lg">Bộ sưu tập nội thất cao cấp</span>
+        </div>
+    </div>
+</div>
+
+<div class="min-h-screen bg-gray-50 py-12">
+    <div class="container mx-auto max-w-7xl px-4">
+
+        @if (!Model.Any())
+        {
+            <div class="flex flex-col items-center justify-center py-20 bg-white rounded-2xl shadow-sm border border-gray-100 text-center">
+                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mb-6 text-gray-400">
+                    <i data-feather="box" class="w-10 h-10"></i>
+                </div>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">Chưa có sản phẩm</h3>
+                <p class="text-gray-500 mb-8 max-w-md mx-auto">Hiện tại danh mục này chưa có sản phẩm nào. Vui lòng quay lại sau hoặc tham khảo các danh mục khác.</p>
+                <a href="/Products" class="inline-flex items-center gap-2 px-8 py-3 bg-primary text-white font-medium rounded-full hover:bg-[#6D4C41] transition-all shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                    <i data-feather="arrow-left" class="w-4 h-4"></i> Xem tất cả sản phẩm
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                @foreach (var product in Model)
+                {
+                    var isOutOfStock = product.Quantity <= 0;
+
+                    <div class="group bg-white rounded-xl border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-500 flex flex-col relative h-full">
+
+                        <div class="relative overflow-hidden h-72 bg-gray-100">
+                            <img src="@product.Image" alt="@product.Name"
+                                 class="w-full h-full object-cover transition duration-700 group-hover:scale-110 @(isOutOfStock ? "grayscale opacity-70" : "")">
+
+                            <div class="absolute top-3 left-3 flex flex-col gap-2 z-10">
+                                @if (isOutOfStock)
+                                {
+                                    <span class="bg-gray-900 text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">Hết Hàng</span>
+                                }
+                                else if (product.IsOnSale)
+                                {
+                                    <span class="bg-red-600 text-white text-[10px] font-bold px-3 py-1 rounded-full shadow-lg animate-pulse">
+                                        SALE
+                                    </span>
+                                }
+                            </div>
+
+                            <button class="absolute top-3 right-3 bg-white/90 backdrop-blur-sm p-2 rounded-full shadow-sm hover:bg-red-50 hover:text-red-500 transition-all duration-300 text-gray-400 opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                                <i data-feather="heart" class="w-4 h-4"></i>
+                            </button>
+
+                            @if (!isOutOfStock)
+                            {
+                                <div class="absolute bottom-4 inset-x-4 flex justify-center gap-3 opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-300 z-10">
+                                    <button onclick="addToCart(@product.Id, 1)"
+                                            class="flex-1 bg-white text-primary hover:bg-primary hover:text-white py-2.5 rounded-lg shadow-lg font-medium text-sm flex items-center justify-center gap-2 transition-colors border border-gray-100" title="Thêm vào giỏ">
+                                        <i data-feather="shopping-cart" class="w-4 h-4"></i> Thêm
+                                    </button>
+                                    <a href="/Products/Detail/@product.Id"
+                                       class="w-10 h-10 bg-white text-gray-600 hover:text-primary rounded-lg shadow-lg flex items-center justify-center transition-colors border border-gray-100" title="Xem chi tiết">
+                                        <i data-feather="eye" class="w-4 h-4"></i>
+                                    </a>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="p-5 flex flex-col flex-grow">
+                            <div class="text-xs font-medium text-gray-400 mb-1 uppercase tracking-wider">
+                                @(product.Category?.Name ?? "Nội thất")
+                            </div>
+
+                            <h3 class="font-bold text-gray-800 text-lg mb-2 truncate group-hover:text-primary transition-colors" title="@product.Name">
+                                <a href="/Products/Detail/@product.Id">@product.Name</a>
+                            </h3>
+
+                            <div class="mt-auto pt-4 border-t border-gray-50 flex justify-between items-end">
+                                <div class="flex flex-col">
+                                    @if (product.IsOnSale && !isOutOfStock)
+                                    {
+                                        <span class="text-xs text-gray-400 line-through mb-0.5">@product.Price.ToString("N0") ₫</span>
+                                        <span class="font-bold text-red-600 text-xl">@product.FinalPrice.ToString("N0") ₫</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-xs text-transparent mb-0.5 select-none">.</span>
+                                        <span class="font-bold text-primary text-xl">@product.Price.ToString("N0") ₫</span>
+                                    }
+                                </div>
+
+                                <div class="flex text-yellow-400 text-xs gap-0.5 mb-1">
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                    <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // --- Hàm AJAX AddToCart giữ nguyên ---
+        async function addToCart(productId, quantity = 1) {
+
+            // Lấy Anti-Forgery Token
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            const token = tokenInput ? tokenInput.value : '';
+
+            // Tìm nút được nhấn để vô hiệu hóa
+            const button = document.querySelector(`button[onclick*="addToCart(${productId}"]`);
+
+            // 1. Kiểm tra hết hàng
+            if (button && button.disabled) {
+                 if (typeof showToast !== 'undefined') showToast('Sản phẩm đã hết hàng.', true);
+                 return;
+            }
+
+            try {
+                const body = new URLSearchParams();
+                body.append('productId', productId);
+                body.append('quantity', quantity);
+                if (token) body.append('__RequestVerificationToken', token);
+
+                // Tạm thời vô hiệu hóa nút
+                if (button) button.disabled = true;
+
+                const res = await fetch('/Cart/AddToCart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body.toString()
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    // 2. Cập nhật UI (Toast, Badge, Dropdown)
+                    if (typeof showToast !== 'undefined') showToast('Đã thêm sản phẩm vào giỏ hàng.', false);
+                    if (typeof updateCartBadge !== 'undefined') updateCartBadge(data.count);
+                    if (typeof refreshCartDropdown !== 'undefined') await refreshCartDropdown();
+
+                } else {
+                    if (typeof showToast !== 'undefined') showToast(data.message || 'Thêm thất bại.', true);
+                }
+            } catch (err) {
+                console.error("Lỗi AJAX AddToCart:", err);
+                if (typeof showToast !== 'undefined') showToast('Lỗi kết nối hoặc server không phản hồi.', true);
+            } finally {
+                // 3. Phục hồi nút sau khi hoàn tất
+                if (button) button.disabled = false;
+            }
+        }
+
+        // Re-init feather icons
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+    </script>
+}

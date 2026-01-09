@@ -1,0 +1,144 @@
+﻿@model List<CartItem>
+@{
+    ViewData["Title"] = "Giỏ hàng";
+}
+
+<div class="container mx-auto max-w-5xl px-4 py-8">
+    <h2 class="text-3xl font-extrabold mb-8 text-gray-800 flex items-center">
+        <i data-feather="shopping-cart" class="mr-3 w-7 h-7 text-primary"></i>
+        Giỏ hàng của bạn
+    </h2>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-20 bg-white rounded-xl shadow-lg border">
+            <p class="text-xl text-gray-600 mb-6">Giỏ hàng của bạn đang trống.</p>
+            <a href="/Products" class="px-6 py-3 bg-primary text-white font-medium rounded-lg hover:bg-secondary transition shadow-md">
+                Bắt đầu mua sắm
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="overflow-x-auto rounded-lg shadow-lg border">
+            <table class="w-full text-sm text-gray-700 table-auto">
+                <thead class="text-xs text-gray-700 uppercase bg-gray-50 border-b">
+                    <tr class="text-left">
+                        <th scope="col" class="px-6 py-3 w-16">Ảnh</th>
+                        <th scope="col" class="px-6 py-3">Tên sản phẩm</th>
+                        <th scope="col" class="px-6 py-3 hidden md:table-cell w-28">Giá</th>
+                        <th scope="col" class="px-6 py-3 w-28 text-center">Số lượng</th>
+                        <th scope="col" class="px-6 py-3 w-28">Thành tiền</th>
+                        <th scope="col" class="px-6 py-3 w-16"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="bg-white border-b hover:bg-gray-50">
+                            <td class="px-6 py-4">
+                                <img src="@item.Image" class="w-16 h-16 object-cover rounded-md border" alt="@item.Name" />
+                            </td>
+                            <td class="px-6 py-4 font-semibold text-gray-900">
+                                @item.Name
+                                @* Hiển thị giá trên mobile *@
+                                <div class="md:hidden text-xs text-gray-500 mt-1">
+                                    Giá: @item.Price.ToString("N0") ₫
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 hidden md:table-cell whitespace-nowrap">@item.Price.ToString("N0") ₫</td>
+                            
+                            <td class="px-6 py-4 text-center font-medium">
+                                @item.Quantity
+                            </td>
+                            
+                            <td class="px-6 py-4 font-bold text-primary whitespace-nowrap">@((item.Price * item.Quantity).ToString("N0")) ₫</td>
+                            <td class="px-6 py-4">
+                                <button onclick="removeItem(@item.ProductId)"
+                                    class="font-medium text-red-600 hover:text-red-800 transition">
+                                    <i data-feather="trash-2" class="w-5 h-5"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @* KHỐI TỔNG CỘNG VÀ NÚT ACTION *@
+
+        var total = Model.Sum(i => i.Price * i.Quantity);
+
+        <div class="mt-8 flex justify-end">
+            <div class="w-full md:w-96 bg-gray-50 p-6 rounded-lg shadow-lg border">
+                <h3 class="text-xl font-bold mb-4 border-b pb-2">Tóm tắt giỏ hàng</h3>
+
+                <div class="flex justify-between items-center mb-6">
+                    <span class="text-gray-700 font-bold text-lg">Tổng cộng:</span>
+                    <span class="font-extrabold text-2xl text-primary">@total.ToString("N0") ₫</span>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <a href="/Order/Checkout" 
+                        class="w-full text-center px-6 py-3 bg-primary text-white font-bold rounded-lg hover:bg-secondary transition shadow-md flex items-center justify-center">
+                        <i data-feather="credit-card" class="mr-2 w-5 h-5"></i>
+                        Tiến hành Thanh toán
+                    </a>
+                    <a href="/Products" 
+                        class="w-full text-center px-6 py-3 border border-gray-300 rounded-lg hover:bg-gray-100 transition text-gray-700 font-medium">
+                        Tiếp tục mua sắm
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@* Anti-forgery token for AJAX posts *@
+@Html.AntiForgeryToken()
+
+<div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-2"></div>
+
+<script>
+    // Hàm showToast (Giữ nguyên)
+    async function showToast(message, isError = false) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = `px-4 py-3 rounded shadow-lg text-white font-medium flex items-center ${isError ? 'bg-red-500' : 'bg-green-600'} animate-slide-in`;
+        toast.innerHTML = isError ? `<i data-feather="alert-circle" class="mr-2 w-4 h-4"></i> ${message}` : `<i data-feather="check-circle" class="mr-2 w-4 h-4"></i> ${message}`;
+        container.appendChild(toast);
+        if (typeof feather !== 'undefined') feather.replace();
+        setTimeout(() => { toast.classList.add('opacity-0', 'transition', 'duration-500'); setTimeout(() => container.removeChild(toast), 500); }, 3000);
+    }
+    
+    // Khởi tạo Feather Icons khi DOM tải xong
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+    });
+
+    // HÀM updateQuantity ĐÃ BỊ XÓA BỎ.
+
+    // Hàm xóa sản phẩm (Giữ nguyên)
+    async function removeItem(productId) {
+        if (!confirm('Bạn có chắc muốn xóa sản phẩm này?')) return;
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+        const body = new URLSearchParams({ productId: productId, __RequestVerificationToken: token });
+        
+        const res = await fetch('/Cart/Remove', { 
+            method: 'POST', 
+            body: body.toString(), 
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+        });
+        
+        const data = await res.json();
+        
+        if (data.success) {
+            // Tải lại trang sau khi xóa thành công
+            location.reload();
+        }
+        else showToast('Xóa thất bại: ' + (data.message || 'Lỗi hệ thống.'), true);
+    }
+</script>

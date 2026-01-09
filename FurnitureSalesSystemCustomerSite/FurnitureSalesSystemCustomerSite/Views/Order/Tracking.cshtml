@@ -1,0 +1,158 @@
+﻿@model FurnitureShared.Models.Order
+@using FurnitureShared.Models
+
+@{
+    ViewData["Title"] = $"Theo dõi đơn hàng #{Model.Id}";
+    int currentStep = (int)Model.Status;
+    bool isCancelled = Model.Status == OrderStatus.Cancelled;
+}
+
+<div class="container mx-auto px-4 py-8 max-w-4xl">
+
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <a asp-action="MyOrders" class="text-gray-500 hover:text-primary text-sm mb-2 inline-flex items-center">
+                <i data-feather="chevron-left" class="w-4 h-4"></i> Quay lại danh sách
+            </a>
+            <h1 class="text-2xl font-bold text-gray-800">Đơn hàng #@Model.Id</h1>
+            <p class="text-gray-500 text-sm">Đặt ngày: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+        </div>
+
+        @if (!isCancelled && currentStep < (int)OrderStatus.Delivered)
+        {
+            <div class="hidden md:block">
+                <span class="flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-sm font-medium animate-pulse">
+                    <span class="w-2 h-2 bg-blue-600 rounded-full"></span>
+                    Đang xử lý
+                </span>
+            </div>
+        }
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+        <div class="lg:col-span-2 bg-white shadow rounded-lg p-6">
+            <h2 class="text-lg font-bold mb-6 border-b pb-2">Hành trình đơn hàng</h2>
+
+            @if (isCancelled)
+            {
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4 flex gap-4 items-start">
+                    <div class="bg-red-100 p-2 rounded-full flex-shrink-0">
+                        <i data-feather="x-circle" class="text-red-600"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-red-700">Đơn hàng đã bị hủy</h3>
+                        <p class="text-sm text-red-600 mt-1">Lý do: @(Model.CancelReason ?? "Không có lý do cụ thể")</p>
+                        <p class="text-xs text-gray-500 mt-2">Vào lúc: @(Model.CancelledAt?.ToString("HH:mm dd/MM/yyyy") ?? "--")</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="relative pl-4">
+                    <div class="absolute left-8 top-2 bottom-4 w-0.5 bg-gray-200"></div>
+                    @{
+                        await RenderTimelineStep(0, currentStep, "clipboard", "Đơn hàng đã đặt", "Chờ cửa hàng xác nhận", Model.OrderDate);
+
+                        await RenderTimelineStep(1, currentStep, "check-circle", "Đã xác nhận", "Cửa hàng đã tiếp nhận đơn hàng");
+
+                        await RenderTimelineStep(2, currentStep, "package", "Đang nhận hàng", "Nhân viên đang chuẩn bị hàng hóa");
+
+                        await RenderTimelineStep(3, currentStep, "truck", "Đang vận chuyển", "Đơn hàng đang được giao đến bạn");
+
+                        await RenderTimelineStep(4, currentStep, "home", "Giao hàng thành công", "Cảm ơn bạn đã mua sắm tại AmLive");
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="lg:col-span-1">
+            <div class="bg-white shadow rounded-lg p-6 sticky top-24">
+                <h3 class="font-bold text-gray-800 mb-4">Sản phẩm (@Model.OrderDetails?.Sum(x => x.Quantity))</h3>
+
+                <div class="space-y-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                    @foreach (var item in Model.OrderDetails)
+                    {
+                        <div class="flex gap-3 items-start border-b border-gray-100 pb-3 last:border-0 last:pb-0">
+                            <div class="w-16 h-16 border rounded bg-gray-50 flex-shrink-0 overflow-hidden">
+                                <img src="@item.Product?.Image" alt="@item.Product?.Name" class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-medium text-gray-800 line-clamp-2">@item.Product?.Name</p>
+                                <div class="flex justify-between items-center mt-1">
+                                    <p class="text-xs text-gray-500">x @item.Quantity</p>
+                                    <p class="text-sm font-semibold text-gray-700">@item.UnitPrice.ToString("N0") ₫</p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="mt-6 pt-4 border-t space-y-2">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500">Tạm tính</span>
+                        <span class="font-medium">@Model.TotalAmount.ToString("N0") ₫</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-gray-500">Phí vận chuyển</span>
+                        <span class="font-medium text-green-600">Miễn phí</span>
+                    </div>
+                    <div class="flex justify-between items-end pt-3 border-t mt-3">
+                        <span class="font-bold text-gray-800">Tổng cộng</span>
+                        <span class="text-xl font-bold text-primary">@Model.TotalAmount.ToString("N0") ₫</span>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.CustomerNote))
+                {
+                    <div class="mt-4 bg-yellow-50 p-3 rounded text-xs text-yellow-800 border border-yellow-200">
+                        <strong>Ghi chú của bạn:</strong> @Model.CustomerNote
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Helper để render từng bước cho gọn code *@
+@functions {
+    async Task RenderTimelineStep(int stepIndex, int currentStep, string icon, string title, string description, DateTime? date = null)
+    {
+        bool isActive = currentStep >= stepIndex;
+        bool isCurrent = currentStep == stepIndex;
+
+        string bgClass = isActive ? (isCurrent && stepIndex != 4 ? "bg-blue-100 border-blue-500" : "bg-green-100 border-green-500") : "bg-gray-100 border-gray-300";
+        string iconColor = isActive ? (isCurrent && stepIndex != 4 ? "text-blue-600" : "text-green-600") : "text-gray-400";
+        string titleColor = isActive ? "text-gray-900" : "text-gray-400";
+        string textColor = isActive ? "text-gray-600" : "text-gray-400";
+
+        <div class="flex gap-4 mb-8 relative z-10">
+            <div class="w-10 h-10 rounded-full border-2 flex items-center justify-center flex-shrink-0 @bgClass transition-all duration-500">
+                <i data-feather="@icon" class="w-5 h-5 @iconColor"></i>
+            </div>
+
+            <div class="pt-1">
+                <h4 class="font-bold text-base @titleColor transition-colors duration-500">@title</h4>
+                <p class="text-sm @textColor transition-colors duration-500">@description</p>
+                @if (date.HasValue)
+                {
+                    <p class="text-xs text-gray-400 mt-1">@date.Value.ToString("HH:mm dd/MM/yyyy")</p>
+                }
+            </div>
+        </div>
+    }
+}
+
+@section Scripts {
+    <script>
+        // Auto refresh để thấy hiệu ứng giả lập nếu đơn chưa xong
+        @if (!isCancelled && currentStep < 4)
+        {
+                <text>
+                setTimeout(function() {
+                    window.location.reload();
+                }, 5000); // Reload mỗi 5s
+                </text>
+        }
+    </script>
+}

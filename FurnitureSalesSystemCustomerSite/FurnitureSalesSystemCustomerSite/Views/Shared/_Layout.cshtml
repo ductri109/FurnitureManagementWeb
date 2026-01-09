@@ -1,0 +1,550 @@
+﻿@using Microsoft.AspNetCore.Http
+@using System.Security.Claims
+@using System.Text.Json
+@inject IHttpContextAccessor HttpContextAccessor
+
+@{
+    Layout = null;
+
+    // --- C# Logic Setup ---
+    var customerName = HttpContextAccessor.HttpContext?.Session.GetString("CustomerName");
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    // Cart Logic
+    var cartJson = Context.Session.GetString("Cart");
+    var cart = string.IsNullOrEmpty(cartJson)
+        ? new List<CartItem>()
+        : JsonSerializer.Deserialize<List<CartItem>>(cartJson) ?? new List<CartItem>();
+    var cartCount = cart.Sum(x => x.Quantity);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewData["Title"] - AmLive</title>
+    <link rel="icon" type="image/x-icon" href="~/static/favicon.ico">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.0/signalr.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#8B5A2B',
+                        secondary: '#D4A76A',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animation Keyframes */
+        @@keyframes slide-in {
+            0% {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .card-hover {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px) !important;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Focus Utilities */
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(139, 90, 43, 0.3);
+        }
+
+        /* Scrollbar cho chat */
+        #chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 3px;
+        }
+
+        #chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #999;
+        }
+
+        .animate-slide-in {
+            animation: slide-in 0.3s ease forwards;
+        }
+
+        /* UI Components */
+        #chatbox-window {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-hover {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+            .card-hover:hover {
+                transform: translateY(-5px) !important; /* Override JS inline style on hover */
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+
+        /* Focus Utilities */
+        .input-focus:focus {
+            box-shadow: 0 0 0 3px rgba(139, 90, 43, 0.3);
+        }
+
+        /* Background Utilities */
+        .hero-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url('http://static.photos/indoor/1200x630/15');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .auth-bg {
+            background-image: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), url('http://static.photos/nature/1200x630/42');
+            background-size: cover;
+            background-position: center;
+        }
+    </style>
+</head>
+
+<body class="font-sans antialiased text-gray-800 bg-gray-50 flex flex-col min-h-screen">
+
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <i data-feather="home" class="text-primary h-8 w-8"></i>
+                    <span class="text-xl font-bold text-primary">AmLive</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a asp-controller="Home" asp-action="Index" class="text-primary font-medium hover:text-secondary transition">Home</a>
+                    <a asp-controller="Products" asp-action="Index" class="text-gray-600 hover:text-primary transition">Products</a>
+                    <a asp-controller="Home" asp-action="Collection" class="text-gray-600 hover:text-primary transition">Collections</a>
+                    <a asp-controller="Home" asp-action="About" class="text-primary transition">About</a>
+                    <a asp-controller="Home" asp-action="Contact" class="text-primary transition">Contact</a>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <div class="relative" id="cartDropdownWrapper">
+                        <button id="cartDropdownBtn" class="relative flex items-center focus:outline-none">
+                            <i data-feather="shopping-cart" class="w-6 h-6"></i>
+                            <span id="cartCountBadge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full px-2 py-0.5">
+                                @cartCount
+                            </span>
+                        </button>
+                        <div id="cartDropdownContent" class="hidden absolute right-0 mt-2 w-80 bg-white shadow-lg rounded-lg z-50">
+                            @await Html.PartialAsync("_CartDropdown", cart)
+                        </div>
+                    </div>
+
+                    @if (!User.Identity.IsAuthenticated)
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="flex items-center text-primary font-medium hover:text-secondary transition space-x-1">
+                            <i data-feather="user-plus" class="w-4 h-4"></i>
+                            <span>Sign in/up</span>
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="relative" id="userMenuContainer">
+                            <button id="userMenuBtn" class="flex items-center text-primary font-medium hover:text-secondary transition space-x-1 focus:outline-none">
+                                <i data-feather="user" class="w-4 h-4"></i>
+                                <span>@User.Identity.Name</span>
+                                <i data-feather="chevron-down" class="w-4 h-4 transition-transform duration-200" id="userMenuArrow"></i>
+                            </button>
+
+                            <div id="userMenuDropdown" class="hidden absolute right-0 bg-white shadow-md rounded-lg py-2 w-48 mt-2 border border-gray-100 z-50">
+                                <a asp-controller="Account" asp-action="Profile" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-primary transition flex items-center gap-2">
+                                    <i data-feather="user" class="w-4 h-4"></i> Hồ sơ
+                                </a>
+                                <a asp-controller="Order" asp-action="MyOrders" class="block px-4 py-2 text-gray-700 hover:bg-gray-50 hover:text-primary transition flex items-center gap-2">
+                                    <i data-feather="package" class="w-4 h-4"></i> Đơn hàng của tôi
+                                </a>
+                                <div class="border-t my-1"></div>
+                                <a asp-controller="Account" asp-action="Logout" class="block px-4 py-2 text-red-600 hover:bg-red-50 transition flex items-center gap-2">
+                                    <i data-feather="log-out" class="w-4 h-4"></i> Đăng xuất
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <button class="md:hidden p-2 rounded-full hover:bg-gray-100">
+                    <i data-feather="menu" class="text-gray-600"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-gray-900 text-white py-12 mt-auto">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i data-feather="home" class="text-secondary h-6 w-6"></i>
+                        <span class="text-xl font-bold">AmLive</span>
+                    </div>
+                    <p class="text-gray-400">Bringing elegance and comfort to your home.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="fixed bottom-6 right-6 z-50">
+            <button id="chatbox-toggle" class="bg-primary hover:bg-[#6D4C41] text-white rounded-full p-4 shadow-lg transition-all duration-300 transform hover:scale-110 flex items-center justify-center">
+                <i data-feather="message-square" class="w-7 h-7"></i>
+            </button>
+
+            <div id="chatbox-window" class="hidden fixed bottom-24 right-6 w-80 md:w-96 bg-white rounded-xl shadow-2xl overflow-hidden flex flex-col border border-gray-200" style="height: 500px;">
+
+                <div class="bg-primary text-white p-4 flex justify-between items-center shadow-sm">
+                    <div class="flex items-center space-x-2">
+                        <div class="bg-white/20 p-1.5 rounded-full">
+                            <i data-feather="message-circle" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-sm">Hỗ trợ trực tuyến</h3>
+                            <span class="text-xs text-green-300 flex items-center gap-1">
+                                <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span> Online
+                            </span>
+                        </div>
+                    </div>
+                    <button id="chatbox-close" class="text-white hover:bg-white/20 p-1 rounded-full transition">
+                        <i data-feather="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-gray-50 scroll-smooth">
+                    <div id="history-loading" class="hidden text-center text-xs text-gray-400 py-2">
+                        Đang tải tin nhắn cũ...
+                    </div>
+
+                    <div class="flex justify-start">
+                        <div class="bg-white border border-gray-200 rounded-lg rounded-tl-none p-3 max-w-[85%] shadow-sm">
+                            <p class="text-sm text-gray-700">Xin chào @User.Identity.Name! AmLive có thể giúp gì cho bạn hôm nay?</p>
+                            <p class="text-[10px] text-gray-400 mt-1 text-right">Bot</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-gray-200 p-3 bg-white">
+                    <div class="flex space-x-2 items-center">
+                        <input id="chat-input" type="text" placeholder="Nhập tin nhắn..."
+                               class="flex-1 bg-gray-100 border-0 rounded-full px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/50 transition">
+                        <button id="chat-send" class="bg-primary hover:bg-[#6D4C41] text-white rounded-full p-2.5 transition shadow-sm flex-shrink-0">
+                            <i data-feather="send" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <p class="text-[10px] text-gray-400 mt-2 text-center">Chúng tôi thường phản hồi trong vài phút</p>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div id="toast-container" class="fixed bottom-6 left-6 z-[60] space-y-2"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            feather.replace();
+            initCardAnimation();
+            initCartDropdown();
+            initChatboxUI();
+        });
+
+        // Toast Notification System
+        function showToast(message, isError = false) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = `px-4 py-3 rounded shadow-lg text-white ${isError ? 'bg-red-500' : 'bg-green-500'} animate-slide-in`;
+            toast.innerText = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'transition', 'duration-500');
+                setTimeout(() => container.removeChild(toast), 500);
+            }, 3000);
+        }
+
+        // Card Scroll Animation
+        function initCardAnimation() {
+            const cards = document.querySelectorAll('.card-hover');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            cards.forEach(card => observer.observe(card));
+        }
+
+        // Chatbox UI Toggle
+        function initChatboxUI() {
+            const toggleBtn = document.getElementById('chatbox-toggle');
+            const closeBtn = document.getElementById('chatbox-close');
+            const chatbox = document.getElementById('chatbox-window');
+            const messageInput = document.getElementById('chat-input');
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', () => {
+                    chatbox.classList.toggle('hidden');
+                    if (!chatbox.classList.contains('hidden')) {
+                        setTimeout(() => messageInput?.focus(), 100);
+                        scrollToBottom();
+                    }
+                });
+            }
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => chatbox.classList.add('hidden'));
+            }
+        }
+        function scrollToBottom() {
+             const messagesContainer = document.getElementById('chat-messages');
+             if(messagesContainer) messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Cart Logic
+        function initCartDropdown() {
+            const cartBtn = document.getElementById('cartDropdownBtn');
+            const cartDropdown = document.getElementById('cartDropdownContent');
+            const cartWrapper = document.getElementById('cartDropdownWrapper');
+
+            if (cartBtn) {
+                cartBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    cartDropdown.classList.toggle('hidden');
+                });
+                document.addEventListener('click', (e) => {
+                    if (!cartWrapper.contains(e.target)) cartDropdown.classList.add('hidden');
+                });
+            }
+        }
+
+        // Add to Cart
+        async function addToCart(productId, quantity = 1) {
+            try {
+                const body = new URLSearchParams({ productId, quantity });
+                const res = await fetch('/Cart/AddToCart', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body.toString()
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Đã thêm vào giỏ hàng');
+                    updateCartBadge(data.count);
+                    await refreshCartDropdown();
+                } else {
+                    showToast(data.message || 'Thêm thất bại', true);
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Lỗi kết nối', true);
+            }
+        }
+
+        // Remove from Cart
+        async function removeItem(productId) {
+            event.stopPropagation();
+            if (!confirm('Bạn có chắc muốn xóa?')) return;
+            try {
+                const body = new URLSearchParams({ productId });
+                const res = await fetch('/Cart/Remove', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body.toString()
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast('Đã xóa sản phẩm');
+                    updateCartBadge(data.count);
+                    await refreshCartDropdown();
+                }
+            } catch(err) {
+                console.error(err);
+                showToast('Lỗi khi xóa', true);
+            }
+        }
+
+        // Helpers
+        function updateCartBadge(count) {
+            const badge = document.getElementById('cartCountBadge');
+            if(badge) {
+                badge.innerText = count;
+                badge.classList.add('animate-bounce');
+                setTimeout(() => badge.classList.remove('animate-bounce'), 1000);
+            }
+        }
+        async function refreshCartDropdown() {
+            try {
+                const res = await fetch('/Cart/GetDropdown');
+                const html = await res.text();
+                const container = document.getElementById('cartDropdownContent');
+                container.innerHTML = html;
+                if (typeof feather !== 'undefined') feather.replace();
+            } catch (err) {
+                console.error("Lỗi tải dropdown:", err);
+            }
+        }
+
+        // User Menu
+        document.addEventListener('DOMContentLoaded', function () {
+            const userBtn = document.getElementById('userMenuBtn');
+            const userDropdown = document.getElementById('userMenuDropdown');
+            const userContainer = document.getElementById('userMenuContainer');
+            const arrow = document.getElementById('userMenuArrow');
+
+            if (userBtn && userDropdown) {
+                userBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    userDropdown.classList.toggle('hidden');
+                    if(arrow) arrow.classList.toggle('rotate-180');
+                });
+                document.addEventListener('click', function (e) {
+                    if (!userContainer.contains(e.target)) {
+                        if (!userDropdown.classList.contains('hidden')) {
+                            userDropdown.classList.add('hidden');
+                            if(arrow) arrow.classList.remove('rotate-180');
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+
+    @if (User.Identity.IsAuthenticated)
+    {
+        <script>
+            const currentUserId = "@currentUserId";
+            // URL API lấy lịch sử chat từ Controller của Client
+            const historyUrl = '@Url.Action("GetHistory", "Chat")';
+
+            const connection = new signalR.HubConnectionBuilder()
+                .withUrl("https://localhost:7154/chathub", { withCredentials: true }) // URL tới Server Project
+                .withAutomaticReconnect()
+                .build();
+
+            const chatInput = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('chat-send');
+            const messagesContainer = document.getElementById('chat-messages');
+
+            // --- 1. LOAD LỊCH SỬ CHAT ---
+            function loadChatHistory() {
+                const loadingDiv = document.getElementById('history-loading');
+                if(loadingDiv) loadingDiv.classList.remove('hidden');
+
+                fetch(historyUrl)
+                    .then(response => {
+                        if(!response.ok) throw new Error("Lỗi tải lịch sử");
+                        return response.json();
+                    })
+                    .then(data => {
+                        if(loadingDiv) loadingDiv.classList.add('hidden');
+
+                        // Render từng tin nhắn cũ
+                        data.forEach(msg => appendMessageToUI(msg, false)); // false = không animation để load nhanh
+
+                        // Cuộn xuống cuối
+                        scrollToBottom();
+                    })
+                    .catch(err => {
+                        console.error("History Error:", err);
+                        if(loadingDiv) loadingDiv.innerText = "Không thể tải tin nhắn cũ";
+                    });
+            }
+
+            // Gọi hàm load lịch sử ngay khi trang tải xong
+            document.addEventListener('DOMContentLoaded', loadChatHistory);
+
+
+            // --- 2. KẾT NỐI REALTIME ---
+            connection.start().then(() => {
+                console.log("✅ Chat Connected!");
+                connection.invoke("JoinRoom", parseInt(currentUserId)).catch(err => console.error("JoinRoom Error:", err));
+            }).catch(err => console.error("Connection Error:", err));
+
+            // --- 3. EVENTS ---
+            connection.on("ReceiveMessage", (msg) => appendMessageToUI(msg, true));
+
+            function sendChatMessage() {
+                const content = chatInput.value.trim();
+                if (!content) return;
+                connection.invoke("SendMessage", parseInt(currentUserId), content).catch(err => console.error(err));
+                chatInput.value = "";
+                chatInput.focus();
+            }
+
+            if(sendBtn) sendBtn.addEventListener('click', sendChatMessage);
+            if(chatInput) chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') sendChatMessage();
+            });
+
+            // UI Render Function (Tái sử dụng)
+            function appendMessageToUI(msg, useAnimation = true) {
+                const div = document.createElement("div");
+                const isMe = msg.isFromCustomer || msg.IsFromCustomer;
+                const content = msg.content || msg.Content;
+                const time = new Date(msg.sentAt || msg.SentAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                // Class animation nếu là tin mới realtime
+                const animClass = useAnimation ? "animate-slide-in" : "";
+
+                if (isMe) {
+                    div.className = `flex justify-end ${animClass}`;
+                    div.innerHTML = `
+                        <div class="bg-primary text-white rounded-lg rounded-tr-none p-3 max-w-[85%] shadow-md mb-3">
+                            <p class="text-sm break-words">${content}</p>
+                            <p class="text-[10px] text-blue-100 mt-1 text-right">${time}</p>
+                        </div>`;
+                } else {
+                    div.className = `flex justify-start ${animClass}`;
+                    div.innerHTML = `
+                        <div class="flex items-end gap-2 mb-3">
+                            <div class="w-6 h-6 rounded-full bg-gray-300 flex items-center justify-center flex-shrink-0 text-xs text-gray-600 font-bold">A</div>
+                            <div class="bg-white border border-gray-200 rounded-lg rounded-tl-none p-3 max-w-[85%] shadow-sm">
+                                <p class="text-sm text-gray-700 break-words">${content}</p>
+                                <p class="text-[10px] text-gray-400 mt-1">${time}</p>
+                            </div>
+                        </div>`;
+                }
+                messagesContainer.appendChild(div);
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        </script>
+    }
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

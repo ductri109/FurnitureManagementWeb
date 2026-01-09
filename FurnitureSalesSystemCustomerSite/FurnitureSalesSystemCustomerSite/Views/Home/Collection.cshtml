@@ -1,0 +1,233 @@
+﻿@model FurnitureSalesSystemCustomerSite.Models.ViewModels.ProductListViewModel
+
+@{
+    ViewData["Title"] = "Bộ Sưu Tập";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    // Logic tính toán phân trang hiển thị tối đa 6 nút
+    int maxPageButtons = 6;
+    int startPage = Math.Max(1, Model.CurrentPage - (maxPageButtons / 2));
+    int endPage = Math.Min(Model.TotalPages, startPage + maxPageButtons - 1);
+
+    if (endPage - startPage + 1 < maxPageButtons)
+    {
+        startPage = Math.Max(1, endPage - maxPageButtons + 1);
+    }
+    startPage = Math.Max(1, startPage);
+}
+
+<style>
+    .category-scroll::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .category-scroll::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .category-scroll::-webkit-scrollbar-thumb {
+        background: #D4A76A;
+        border-radius: 2px;
+    }
+</style>
+
+<div class="relative bg-gray-900 h-64 flex items-center justify-center">
+    <div class="absolute inset-0 overflow-hidden">
+        <img src="http://static.photos/indoor/1200x630/15" alt="Collection Background" class="w-full h-full object-cover opacity-50">
+    </div>
+    <div class="relative z-10 text-center px-4">
+        <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">Bộ Sưu Tập Độc Đáo</h1>
+        <p class="text-lg text-gray-200">Khám phá những mẫu nội thất tinh tế nhất cho ngôi nhà của bạn</p>
+    </div>
+</div>
+
+<section class="py-12 bg-gray-50">
+    <div class="container mx-auto px-6">
+        <div class="flex flex-col lg:flex-row gap-8">
+
+            <aside class="w-full lg:w-1/4">
+                <div class="bg-white p-6 rounded-lg shadow-sm sticky top-24">
+                    <div class="flex items-center space-x-2 mb-6 border-b pb-4">
+                        <i data-feather="filter" class="text-primary w-5 h-5"></i>
+                        <h3 class="font-bold text-lg text-gray-800">Danh Mục</h3>
+                    </div>
+
+                    <ul class="space-y-3 category-scroll max-h-[70vh] overflow-y-auto pr-2">
+                        <li>
+                            <a href="@Url.Action("Collection", "Home", new { page = 1 })"
+                               class="flex items-center justify-between group cursor-pointer transition p-2 rounded-md hover:bg-gray-50
+                               @(Model.CurrentCategoryId == null ? "bg-primary/10 text-primary font-bold" : "text-gray-600")">
+                                <span class="group-hover:text-primary transition">Tất cả sản phẩm</span>
+                            </a>
+                        </li>
+
+                        @foreach (var cat in Model.Categories)
+                        {
+                            bool isActive = Model.CurrentCategoryId == cat.Id;
+                            <li>
+                                <a href="@Url.Action("Collection", "Home", new { categoryId = cat.Id, page = 1 })"
+                                   class="flex items-center justify-between group cursor-pointer transition p-2 rounded-md hover:bg-gray-50
+                                       @(isActive ? "bg-primary/10 text-primary font-bold" : "text-gray-600")">
+                                    <span class="group-hover:text-primary transition">@cat.Name</span>
+
+                                    @if (cat.ProductCount > 0)
+                                    {
+                                        <span class="text-xs bg-gray-100 px-2 py-1 rounded-full text-gray-500 group-hover:bg-white group-hover:text-primary transition">@cat.ProductCount</span>
+                                    }
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </aside>
+
+            <main class="w-full lg:w-3/4">
+
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-8">
+                    <p class="text-gray-600 mb-4 sm:mb-0">
+                        Hiển thị <span class="font-bold text-primary">@Model.Products.Count</span> sản phẩm
+                    </p>
+                    <div class="relative">
+                        <select class="appearance-none bg-white border border-gray-300 text-gray-700 py-2 px-4 pr-8 rounded-lg leading-tight focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option>Mới nhất</option>
+                            <option>Giá: Thấp đến Cao</option>
+                            <option>Giá: Cao đến Thấp</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                            <i data-feather="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                @if (Model.Products.Any())
+                {
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        @foreach (var item in Model.Products)
+                        {
+                            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition duration-300 group flex flex-col h-full relative">
+
+                                @if (item.IsOnSale)
+                                {
+                                    <div class="absolute top-2 right-2 z-10 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded shadow-md">
+                                        -@item.DiscountPercentage%
+                                    </div>
+                                }
+
+                                <div class="relative overflow-hidden h-64">
+                                    <img src="@item.ImageUrl" alt="@item.Name" class="w-full h-full object-cover transform group-hover:scale-110 transition duration-500">
+
+                                    <div class="absolute inset-0 bg-black bg-opacity-20 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center space-x-4">
+                                        <button onclick="addToCart(@item.Id)" class="bg-white text-primary p-3 rounded-full hover:bg-primary hover:text-white transition transform hover:scale-110 shadow-lg" title="Thêm vào giỏ">
+                                            <i data-feather="shopping-cart" class="w-5 h-5"></i>
+                                        </button>
+                                        <a href="@Url.Action("Detail", "Products", new { id = item.Id })" class="bg-white text-secondary p-3 rounded-full hover:bg-secondary hover:text-white transition transform hover:scale-110 shadow-lg" title="Xem chi tiết">
+                                            <i data-feather="eye" class="w-5 h-5"></i>
+                                        </a>
+                                    </div>
+                                </div>
+
+                                <div class="p-4 flex flex-col flex-grow">
+                                    <h3 class="text-lg font-semibold text-gray-800 mb-2 truncate group-hover:text-primary transition">@item.Name</h3>
+
+                                    <div class="mt-auto flex items-center justify-between">
+                                        <div class="flex flex-col">
+                                            @if (item.IsOnSale)
+                                            {
+                                                <span class="text-xl font-bold text-red-600">@item.DisplayPrice.ToString("N0") đ</span>
+                                                <span class="text-sm text-gray-400 line-through">@item.OriginalPrice.ToString("N0") đ</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-xl font-bold text-primary">@item.OriginalPrice.ToString("N0") đ</span>
+                                            }
+                                        </div>
+
+                                        <div class="flex text-yellow-400 text-xs self-end mb-1">
+                                            <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                            <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                            <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                            <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                            <i data-feather="star" class="w-3 h-3 fill-current"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.TotalPages > 1)
+                    {
+                        <div class="mt-12 flex justify-center">
+                            <nav class="inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+
+                                @if (Model.CurrentPage > 1)
+                                {
+                                    <a href="@Url.Action("Collection", "Home", new { page = Model.CurrentPage - 1, categoryId = Model.CurrentCategoryId })"
+                                       class="relative inline-flex items-center px-3 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                        <span class="sr-only">Previous</span>
+                                        <i data-feather="chevron-left" class="w-4 h-4"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="relative inline-flex items-center px-3 py-2 rounded-l-md border border-gray-300 bg-gray-100 text-sm font-medium text-gray-400 cursor-not-allowed">
+                                        <i data-feather="chevron-left" class="w-4 h-4"></i>
+                                    </span>
+                                }
+
+                                @for (int i = startPage; i <= endPage; i++)
+                                {
+                                    if (i == Model.CurrentPage)
+                                    {
+                                        <span class="z-10 bg-primary border-primary text-white relative inline-flex items-center px-4 py-2 border text-sm font-medium">@i</span>
+                                    }
+                                    else
+                                    {
+                                        <a href="@Url.Action("Collection", "Home", new { page = i, categoryId = Model.CurrentCategoryId })"
+                                           class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium transition">@i</a>
+                                    }
+                                }
+
+                                @if (Model.CurrentPage < Model.TotalPages)
+                                {
+                                    <a href="@Url.Action("Collection", "Home", new { page = Model.CurrentPage + 1, categoryId = Model.CurrentCategoryId })"
+                                       class="relative inline-flex items-center px-3 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                        <span class="sr-only">Next</span>
+                                        <i data-feather="chevron-right" class="w-4 h-4"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="relative inline-flex items-center px-3 py-2 rounded-r-md border border-gray-300 bg-gray-100 text-sm font-medium text-gray-400 cursor-not-allowed">
+                                        <i data-feather="chevron-right" class="w-4 h-4"></i>
+                                    </span>
+                                }
+                            </nav>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-center py-16 bg-white rounded-lg border border-dashed border-gray-300">
+                        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
+                            <i data-feather="search" class="w-8 h-8 text-gray-400"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-gray-900">Không tìm thấy sản phẩm</h3>
+                        <p class="mt-1 text-gray-500">Thử chọn danh mục khác hoặc quay lại trang chủ.</p>
+                        <a href="@Url.Action("Collection", "Home", new { page = 1 })" class="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-[#6D4C41]">
+                            Xóa bộ lọc
+                        </a>
+                    </div>
+                }
+            </main>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        if (typeof feather !== 'undefined') {
+            feather.replace();
+        }
+    </script>
+}

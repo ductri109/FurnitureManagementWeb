@@ -1,0 +1,57 @@
+﻿@model List<FurnitureSalesSystem.Models.ViewModels.CategoryWithProductsViewModel>
+
+@{
+    ViewData["Title"] = "Sản phẩm theo loại";
+}
+
+<div class="container mx-auto p-8 bg-white rounded-xl shadow-2xl mt-4">
+    <h1 class="text-3xl font-extrabold text-gray-800 mb-8 border-b pb-3 flex items-center">
+        <i data-feather="package" class="mr-3 w-7 h-7 text-primary"></i> 
+        Danh sách sản phẩm theo loại
+    </h1>
+
+    @foreach (var cat in Model)
+    {
+        <div class="mb-8 border border-gray-200 rounded-lg shadow-lg overflow-hidden transition-shadow duration-300 hover:shadow-xl">
+
+            <div class="bg-primary/5 px-6 py-3 flex justify-between items-center border-b border-primary/10">
+
+                <h2 class="text-xl font-bold text-primary flex items-center">
+                    @cat.CategoryName
+                    <span class="ml-3 text-sm font-normal text-gray-500">(@cat.Products.Count() items)</span>
+                </h2>
+
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-sm text-gray-700 divide-y divide-gray-200">
+                    <thead class="bg-gray-50 font-semibold text-gray-600 uppercase tracking-wider">
+                        <tr>
+                            <th class="text-left px-6 py-3">Tên sản phẩm</th> 
+                            <th class="text-right px-6 py-3 w-32">Giá</th>
+                            <th class="text-center px-6 py-3 w-24">Số lượng</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-100">
+                        @if (cat.Products.Any())
+                        {
+                            @foreach (var p in cat.Products)
+                            {
+                                <tr class="hover:bg-gray-50 transition duration-150">
+                                    <td class="px-6 py-3 font-medium text-gray-800">@p.Name</td>
+                                    <td class="px-6 py-3 text-right whitespace-nowrap text-red-600 font-semibold">@String.Format("{0:N0} ₫", p.Price)</td>
+                                    <td class="px-6 py-3 text-center">@p.Quantity</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="px-6 py-4 text-center text-gray-500 italic bg-white">Không có sản phẩm nào</td> 
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

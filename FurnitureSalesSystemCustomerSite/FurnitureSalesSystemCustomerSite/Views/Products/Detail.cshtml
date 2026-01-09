@@ -1,0 +1,112 @@
+﻿@model FurnitureShared.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container mx-auto px-6 py-10">
+
+    <div class="flex flex-col lg:flex-row gap-10">
+
+        <!-- Images -->
+        <div class="lg:w-1/2">
+
+            <div class="relative overflow-hidden rounded-lg bg-gray-100 mb-4" style="padding-bottom: 75%;">
+                <img id="mainImage" src="@Model.Image" alt="@Model.Name"
+                     class="absolute h-full w-full object-cover">
+            </div>
+
+            <div class="grid grid-cols-4 gap-2">
+                <img src="@Model.Image"
+                     class="h-24 w-full rounded border object-cover cursor-pointer hover:opacity-80" />
+            </div>
+
+        </div>
+
+        <!-- Info -->
+        <div class="lg:w-1/2">
+
+            <h1 class="text-3xl font-bold mb-4">@Model.Name</h1>
+
+            <div class="mb-6 pb-6 border-b border-gray-100">
+                <div class="flex flex-col gap-2">
+                    @if (Model.IsOnSale)
+                    {
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl font-bold text-red-600">@Model.FinalPrice.ToString("N0") ₫</span>
+                            <span class="px-2 py-1 bg-red-100 text-red-600 text-xs font-bold rounded">-@Model.DiscountPercentage%</span>
+                        </div>
+                        <div class="text-gray-400 text-lg line-through">Giá gốc: @Model.Price.ToString("N0") ₫</div>
+
+                        @if (Model.SaleEndDate.HasValue)
+                        {
+                            <div class="mt-2 inline-flex items-center gap-2 text-sm text-orange-600 bg-orange-50 px-3 py-1.5 rounded-full border border-orange-100">
+                                <i data-feather="clock" class="w-4 h-4"></i>
+                                <span>Ưu đãi kết thúc: <strong>@Model.SaleEndDate.Value.ToString("dd/MM/yyyy")</strong></span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <span class="text-3xl font-bold text-primary">@Model.Price.ToString("N0") ₫</span>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <span class="text-green-600 font-medium">
+                    @if (Model.Quantity > 0)
+                    {
+                        @:Còn hàng ( @Model.Quantity )
+                    }
+                    else
+                    {
+                        <span class="text-red-500">Hết hàng</span>
+                    }
+                </span>
+            </div>
+
+            <div class="mb-8">
+                <p class="text-gray-700 leading-relaxed">@Model.Description</p>
+            </div>
+
+            <!-- Order actions -->
+            <div class="flex gap-4 mb-10">
+
+                <div class="flex gap-4 mb-10">
+
+                    <a href="@Url.Action("Checkout", "Order", new { productId = Model.Id })"
+                       class="bg-primary hover:bg-secondary text-white px-6 py-3 rounded-full transition text-center flex items-center justify-center">
+                        <i data-feather="zap" class="w-4 h-4 mr-2"></i> Đặt hàng ngay
+                    </a>
+
+                    <button onclick="addToCart(@Model.Id)"
+                            class="bg-gray-200 hover:bg-gray-300 px-6 py-3 rounded-full transition">
+                        Thêm vào giỏ
+                    </button>
+
+                    <a href="/Products"
+                       class="bg-gray-200 hover:bg-gray-300 px-6 py-3 rounded-full transition">
+                        Quay lại
+                    </a>
+                </div>
+            </div>
+
+            <!-- Extra info -->
+            <div class="border-t pt-4">
+                <div class="flex items-center text-gray-600 mb-2">
+                    <span class="font-medium">Danh mục:</span>
+                    <span class="ml-2">@Model.Category?.Name</span>
+                </div>
+
+                <div class="flex items-center text-gray-600">
+                    <span class="font-medium">Ngày tạo:</span>
+                    <span class="ml-2">@Model.CreatedAt.ToString("dd/MM/yyyy")</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

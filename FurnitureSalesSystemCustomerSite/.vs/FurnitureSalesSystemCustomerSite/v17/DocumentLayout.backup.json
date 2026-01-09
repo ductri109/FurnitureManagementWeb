@@ -1,0 +1,143 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|f:\\asp_net_project\\furniture_management\\furnituresalessystemcustomersite\\furnituresalessystemcustomersite\\views\\products\\category.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|solutionrelative:furnituresalessystemcustomersite\\views\\products\\category.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|f:\\asp_net_project\\furniture_management\\furnituresalessystemcustomersite\\furnituresalessystemcustomersite\\views\\products\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|solutionrelative:furnituresalessystemcustomersite\\views\\products\\index.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|f:\\asp_net_project\\furniture_management\\furnituresalessystemcustomersite\\furnituresalessystemcustomersite\\views\\home\\collection.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|solutionrelative:furnituresalessystemcustomersite\\views\\home\\collection.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|f:\\asp_net_project\\furniture_management\\furnituresalessystemcustomersite\\furnituresalessystemcustomersite\\views\\products\\detail.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|solutionrelative:furnituresalessystemcustomersite\\views\\products\\detail.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|f:\\asp_net_project\\furniture_management\\furnituresalessystemcustomersite\\furnituresalessystemcustomersite\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|solutionrelative:furnituresalessystemcustomersite\\views\\shared\\_layout.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|f:\\asp_net_project\\furniture_management\\furnituresalessystemcustomersite\\furnituresalessystemcustomersite\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|solutionrelative:furnituresalessystemcustomersite\\controllers\\homecontroller.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|f:\\asp_net_project\\furniture_management\\furnituresalessystemcustomersite\\furnituresalessystemcustomersite\\models\\viewmodels\\productlistviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{EE2078F7-FD93-4BAC-B24C-294F5C92544F}|FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite.csproj|solutionrelative:furnituresalessystemcustomersite\\models\\viewmodels\\productlistviewmodel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 247,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Category.cshtml",
+              "DocumentMoniker": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Products\\Category.cshtml",
+              "RelativeDocumentMoniker": "FurnitureSalesSystemCustomerSite\\Views\\Products\\Category.cshtml",
+              "ToolTip": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Products\\Category.cshtml",
+              "RelativeToolTip": "FurnitureSalesSystemCustomerSite\\Views\\Products\\Category.cshtml",
+              "ViewState": "AgIAAJgAAAAAAAAAAAAQwK0AAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-12T01:09:35.064Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Index.cshtml",
+              "DocumentMoniker": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Products\\Index.cshtml",
+              "RelativeDocumentMoniker": "FurnitureSalesSystemCustomerSite\\Views\\Products\\Index.cshtml",
+              "ToolTip": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Products\\Index.cshtml",
+              "RelativeToolTip": "FurnitureSalesSystemCustomerSite\\Views\\Products\\Index.cshtml",
+              "ViewState": "AgIAAPYAAAAAAAAAAAAQwAsBAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-12T01:07:45.877Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Detail.cshtml",
+              "DocumentMoniker": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Products\\Detail.cshtml",
+              "RelativeDocumentMoniker": "FurnitureSalesSystemCustomerSite\\Views\\Products\\Detail.cshtml",
+              "ToolTip": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Products\\Detail.cshtml",
+              "RelativeToolTip": "FurnitureSalesSystemCustomerSite\\Views\\Products\\Detail.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-12T01:06:21.362Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "_Layout.cshtml",
+              "DocumentMoniker": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Shared\\_Layout.cshtml",
+              "RelativeDocumentMoniker": "FurnitureSalesSystemCustomerSite\\Views\\Shared\\_Layout.cshtml",
+              "ToolTip": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Shared\\_Layout.cshtml",
+              "RelativeToolTip": "FurnitureSalesSystemCustomerSite\\Views\\Shared\\_Layout.cshtml",
+              "ViewState": "AgIAAIcAAAAAAAAAAAAAAJIAAABDAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-12T01:04:47.66Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "ProductListViewModel.cs",
+              "DocumentMoniker": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Models\\ViewModels\\ProductListViewModel.cs",
+              "RelativeDocumentMoniker": "FurnitureSalesSystemCustomerSite\\Models\\ViewModels\\ProductListViewModel.cs",
+              "ToolTip": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Models\\ViewModels\\ProductListViewModel.cs",
+              "RelativeToolTip": "FurnitureSalesSystemCustomerSite\\Models\\ViewModels\\ProductListViewModel.cs",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAzwDcAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-12T01:03:41.777Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "HomeController.cs",
+              "DocumentMoniker": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Controllers\\HomeController.cs",
+              "RelativeDocumentMoniker": "FurnitureSalesSystemCustomerSite\\Controllers\\HomeController.cs",
+              "ToolTip": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Controllers\\HomeController.cs",
+              "RelativeToolTip": "FurnitureSalesSystemCustomerSite\\Controllers\\HomeController.cs",
+              "ViewState": "AgIAAGMAAAAAAAAAAAAQwHIAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2025-12-12T00:58:59.78Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Collection.cshtml",
+              "DocumentMoniker": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Home\\Collection.cshtml",
+              "RelativeDocumentMoniker": "FurnitureSalesSystemCustomerSite\\Views\\Home\\Collection.cshtml",
+              "ToolTip": "F:\\ASP_NET_project\\furniture_management\\FurnitureSalesSystemCustomerSite\\FurnitureSalesSystemCustomerSite\\Views\\Home\\Collection.cshtml",
+              "RelativeToolTip": "FurnitureSalesSystemCustomerSite\\Views\\Home\\Collection.cshtml",
+              "ViewState": "AgIAABgAAAAAAAAAAAAlwHsAAABWAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2025-12-12T00:57:07.591Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
