@@ -1,0 +1,12 @@
+F:\ASP_NET_project\furniture_management\FurnitureShared\bin\Debug\net8.0\FurnitureShared.deps.json
+F:\ASP_NET_project\furniture_management\FurnitureShared\bin\Debug\net8.0\FurnitureShared.dll
+F:\ASP_NET_project\furniture_management\FurnitureShared\bin\Debug\net8.0\FurnitureShared.pdb
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\FurnitureShared.csproj.AssemblyReference.cache
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\FurnitureShared.GeneratedMSBuildEditorConfig.editorconfig
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\FurnitureShared.AssemblyInfoInputs.cache
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\FurnitureShared.AssemblyInfo.cs
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\FurnitureShared.csproj.CoreCompileInputs.cache
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\FurnitureShared.dll
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\refint\FurnitureShared.dll
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\FurnitureShared.pdb
+F:\ASP_NET_project\furniture_management\FurnitureShared\obj\Debug\net8.0\ref\FurnitureShared.dll
